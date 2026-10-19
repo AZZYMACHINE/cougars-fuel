@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cougars Fuel</title>
+<meta name="description" content="Food, water and sleep plan for the UR Cougars season.">
+<meta name="theme-color" content="#0f5b3a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#123a28" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cougars Fuel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky tab bar over a single 720px column; each day is a timeline with labelled rows (Food, Water, Sleep, Train). */
+:root{
+  --bg:#f3f6f4; --surface:#ffffff; --ink:#14251d; --muted:#5a6b62; --line:#d8e1dc;
+  --green:#0f5b3a; --gold:#c9961a; --gold-soft:#f6ecd2;
+  --food:#1f7a4d; --food-bg:#e3f2ea; --water:#1b66b3; --water-bg:#e2eefa;
+  --sleep:#5b4bb0; --sleep-bg:#ece9f9; --train:#9a6b00; --train-bg:#f8eed3;
+  --game:#b3342b; --game-bg:#fbe5e2; --plan:#4f5d56; --plan-bg:#eaeeec;
+  --head:#0f5b3a; --on-head:#ffffff; --on-accent:#ffffff;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1612; --surface:#15211b; --ink:#e6eee9; --muted:#9db0a6; --line:#26362e;
+  --green:#5fc796; --gold:#e3b649; --gold-soft:#2e2715;
+  --food:#6fd3a0; --food-bg:#173426; --water:#7db5ef; --water-bg:#152a40;
+  --sleep:#ada2f0; --sleep-bg:#25213f; --train:#e8be5a; --train-bg:#33290f;
+  --game:#f08a80; --game-bg:#3d1c19; --plan:#b4c2bb; --plan-bg:#202c26; --head:#123a28; --on-head:#eaf3ee; --on-accent:#0d1612; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1612; --surface:#15211b; --ink:#e6eee9; --muted:#9db0a6; --line:#26362e;
+  --green:#5fc796; --gold:#e3b649; --gold-soft:#2e2715;
+  --food:#6fd3a0; --food-bg:#173426; --water:#7db5ef; --water-bg:#152a40;
+  --sleep:#ada2f0; --sleep-bg:#25213f; --train:#e8be5a; --train-bg:#33290f;
+  --game:#f08a80; --game-bg:#3d1c19; --plan:#b4c2bb; --plan-bg:#202c26; --head:#123a28; --on-head:#eaf3ee; --on-accent:#0d1612; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
+body{padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head)}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+header.top{background:var(--head);color:var(--on-head)}
+header.top .wrap{padding-block:calc(20px + env(safe-area-inset-top,0px)) 14px}
+.eyebrow{font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+h1{font:700 34px/1.05 var(--display);margin:6px 0 4px;letter-spacing:.01em;text-wrap:balance}
+.sub{margin:0;opacity:.85;font-size:14px}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:0;scrollbar-width:none}
+nav.tabs button{flex:0 0 auto;border:0;background:none;color:var(--muted);font:600 15px var(--display);letter-spacing:.05em;text-transform:uppercase;padding:13px 8px 11px;border-bottom:3px solid transparent;cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
+nav.tabs button:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+section.panel{padding-top:18px}
+h2{font:700 24px/1.15 var(--display);margin:22px 0 8px;letter-spacing:.01em}
+h3{font:600 18px/1.2 var(--display);margin:18px 0 6px;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+p{margin:0 0 10px;max-width:65ch}
+a{color:var(--green)}
+
+/* week strip */
+.weekbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.weekbar .lbl{flex:1;font:600 16px var(--display);letter-spacing:.04em;text-transform:uppercase;text-align:center}
+.iconbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);width:38px;height:38px;border-radius:10px;font-size:18px;cursor:pointer}
+.iconbtn:disabled{opacity:.35;cursor:default}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.day{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 2px 7px;text-align:center;cursor:pointer;color:var(--ink);font:inherit;min-width:0}
+.day .dw{font:600 11px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.day .dn{font:700 22px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.day .dot{display:block;height:5px;border-radius:3px;margin:4px 6px 0}
+.day[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.day.out{opacity:.35;cursor:default}
+.day .now{font-size:9px;font-weight:600;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;display:block;height:12px}
+
+.dayhead{margin:16px 0 10px}
+.dayhead .date{font:600 13px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dayhead h2{margin:2px 0 6px;font-size:30px}
+.events{display:flex;flex-wrap:wrap;gap:6px}
+.ev{font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.stat .k{font:600 11px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.stat .v{font:700 20px/1.15 var(--display);font-variant-numeric:tabular-nums}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.callout{border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px;background:var(--gold-soft);border:1px solid var(--gold)}
+.callout b{font-weight:600}
+
+/* timeline */
+ol.tl{list-style:none;margin:8px 0 0;padding:0;border-left:2px solid var(--line);margin-left:58px}
+ol.tl li{position:relative;padding:0 0 12px 16px}
+ol.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--c)}
+.tm{position:absolute;left:-66px;top:2px;width:54px;text-align:right;font:600 14px var(--display);font-variant-numeric:tabular-nums;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
+.tag{display:inline-block;font:600 10.5px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--c);background:var(--cb);border-radius:4px;padding:4px 6px;margin-right:6px;vertical-align:2px}
+.rh{font-weight:600}
+.rd{color:var(--ink);margin-top:1px;font-size:14.5px}
+.ra{color:var(--muted);font-size:13.5px;margin-top:2px}
+.k-food{--c:var(--food);--cb:var(--food-bg)}
+.k-water{--c:var(--water);--cb:var(--water-bg)}
+.k-sleep{--c:var(--sleep);--cb:var(--sleep-bg)}
+.k-train{--c:var(--train);--cb:var(--train-bg)}
+.k-game{--c:var(--game);--cb:var(--game-bg)}
+.k-plan{--c:var(--plan);--cb:var(--plan-bg)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.filters button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;font:500 13px var(--body);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* season grid */
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:6px 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.season{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.season .hd{font:600 11px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:center;padding-bottom:2px}
+.cell{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 5px 6px;min-height:64px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;min-width:0;border-top:5px solid var(--tc)}
+.cell .n{font:700 15px var(--display);font-variant-numeric:tabular-nums}
+.cell .s{display:block;font-size:11px;line-height:1.25;color:var(--muted);overflow-wrap:anywhere}
+.cell.today{box-shadow:inset 0 0 0 2px var(--gold)}
+
+/* tables */
+.tblwrap{overflow-x:auto;margin:8px 0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.card h3{margin-top:2px}
+ul.rules{margin:4px 0 0;padding-left:20px}
+ul.rules li{margin:4px 0}
+.warn{border-color:var(--game);background:var(--game-bg)}
+
+/* shopping */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--surface);color:var(--ink);padding:8px 12px;font:500 14px var(--body);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--green);color:var(--on-accent)}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 12px;font:500 14px var(--body);cursor:pointer}
+.shop{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.shop li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-bottom:1px solid var(--line)}
+.shop li:last-child{border-bottom:0}
+.shop input{width:20px;height:20px;margin-top:2px;accent-color:var(--green);flex:0 0 auto}
+.shop label{flex:1;min-width:0;cursor:pointer}
+.shop .q{font:600 14px var(--display);letter-spacing:.02em;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}
+.shop .nt{display:block;font-size:12.5px;color:var(--muted)}
+.shop a{font-size:12.5px;white-space:nowrap}
+.shop li.done label{text-decoration:line-through;color:var(--muted)}
+.status{font-size:13px;color:var(--muted)}
+footer{margin-top:28px;font-size:13px;color:var(--muted)}
+footer li{margin:3px 0}
+@media (prefers-reduced-motion: no-preference){.panel{animation:fade .18s ease-out}@keyframes fade{from{opacity:.4}to{opacity:1}}}
+</style>
+
+<style>html{-webkit-text-size-adjust:100%}body{margin:0;-webkit-tap-highlight-color:transparent}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="eyebrow">UR Cougars Hockey · Oct 19 to Dec 6, 2026</div>
+  <h1>Cougars fuel plan</h1>
+  <p class="sub">Food, water and sleep for every day of the season.</p>
+</div></header>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
+  <button role="tab" id="t-today" data-tab="today" aria-selected="true">Day plan</button>
+  <button role="tab" id="t-season" data-tab="season" aria-selected="false">Season</button>
+  <button role="tab" id="t-basics" data-tab="basics" aria-selected="false">Rules</button>
+  <button role="tab" id="t-shopping" data-tab="shopping" aria-selected="false">Shopping</button>
+  <button role="tab" id="t-mom" data-tab="mom" aria-selected="false">For Mom</button>
+</div></nav>
+
+<main class="wrap">
+
+<!-- DAY PLAN -->
+<section class="panel" id="p-today">
+  <div class="weekbar">
+    <button class="iconbtn" id="prevWk" aria-label="Previous week">‹</button>
+    <div class="lbl" id="wkLabel"></div>
+    <button class="iconbtn" id="nextWk" aria-label="Next week">›</button>
+  </div>
+  <div class="days" id="days"></div>
+  <div class="dayhead">
+    <div class="date" id="dDate"></div>
+    <h2 id="dType"></h2>
+    <div class="events" id="dEvents"></div>
+  </div>
+  <div class="stats" id="dStats"></div>
+  <div id="dCallouts"></div>
+  <div class="filters" id="filters" aria-label="Show">
+    <button data-f="all" aria-pressed="true">Everything</button>
+    <button data-f="food" aria-pressed="false">Food</button>
+    <button data-f="water" aria-pressed="false">Water</button>
+    <button data-f="sleep" aria-pressed="false">Sleep</button>
+  </div>
+  <ol class="tl" id="timeline"></ol>
+</section>
+
+<!-- SEASON -->
+<section class="panel" id="p-season" hidden>
+  <h2>The season at a glance</h2>
+  <p>Each day has a type. Tap any day to open its plan.</p>
+  <div class="legend" id="legend"></div>
+  <div class="season" id="seasonGrid"></div>
+</section>
+
+<!-- BASICS -->
+<section class="panel" id="p-basics" hidden>
+  <h2>Daily targets by day type</h2>
+  <p>These are starting numbers. Your weight trend decides if they move (see Tracking below).</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Day type</th><th>Calories</th><th>Protein</th><th>Carbs</th><th>Water</th></tr></thead>
+    <tbody id="targetsBody"></tbody>
+  </table></div>
+
+  <div class="card">
+    <h3>Water</h3>
+    <ul class="rules">
+      <li>Carry a 1 L bottle everywhere. Most days you refill it 4 to 5 times.</li>
+      <li>Check your pee. Pale like lemonade is good. Dark or not much means drink 300 to 450 mL now.</li>
+      <li>Never start a skate or lift thirsty. Drink 500 mL about an hour before.</li>
+      <li>On the ice, drink 500 to 1,000 mL per hour. Use a sports drink on hard days, games, and days you showed up thirsty.</li>
+      <li>Once or twice a month, weigh yourself in shorts before and after practice. Each 1 kg lost means drink about 1.5 L over the next few hours. If you gained weight, you drank too much plain water.</li>
+      <li>Stop big drinks about an hour before bed so you don't wake up to pee.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Feeling light-headed</h3>
+    <ul class="rules">
+      <li>Never lift or skate on an empty stomach. The 6:15 a.m. snack is not optional.</li>
+      <li>Don't go more than 3 to 4 hours without food and fluid. Long Tuesdays and morning lifts are where the gaps happen.</li>
+      <li>Stand up slowly. After a hard shift or set, keep moving instead of stopping dead.</li>
+      <li>Keep a log for 2 to 3 weeks: time, what you were doing, hours since you ate, pee colour, caffeine, and how you slept. Bring it to your doctor if it keeps happening.</li>
+    </ul>
+  </div>
+
+  <div class="card warn">
+    <h3>See a doctor promptly if</h3>
+    <ul class="rules">
+      <li>You get dizzy during exercise, not just after or when standing up.</li>
+      <li>You faint, or the dizziness comes with chest pain, a racing or pounding heart, or unusual shortness of breath.</li>
+      <li>It's getting worse.</li>
+    </ul>
+    <p style="margin-top:8px">If light-headed spells keep happening, book a regular visit and bring your log.</p>
+  </div>
+
+  <div class="card">
+    <h3>Salt, potassium and caffeine</h3>
+    <ul class="rules">
+      <li>Base your everyday food on fruit, vegetables, milk and yogurt, whole grains, beans and lean meat.</li>
+      <li>Limit the salty stuff: deli meat, jerky, hot dogs, canned soup, instant noodles, frozen pizza, fast food, soy sauce, salty snacks.</li>
+      <li>Eat potassium foods most meals: potatoes, sweet potatoes, bananas, oranges, beans, lentils, yogurt, milk, spinach, salmon, avocado.</li>
+      <li>Put the salt where the sweat is. Sports drinks during and after ice replace what you sweat out. Don't drink them at the desk.</li>
+      <li>Don't cut salt to near zero on heavy sweat days. Check with your doctor before big changes.</li>
+      <li>Skip energy drinks, stimulant pre-workouts and black licorice. No caffeine after noon. If you use caffeine before a game, keep it to 100 to 200 mg.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Sleep</h3>
+    <ul class="rules">
+      <li>Aim for 8 to 10 hours in bed, or 56 to 70 hours a week. The day plan works out your lights-out time from the next morning's wake-up.</li>
+      <li>Keep your wake-up time within about an hour on weekends.</li>
+      <li>Screens off 30 minutes before lights out. Dark, quiet, cool room.</li>
+      <li>After a short night or on a game day, nap 20 to 30 minutes between 1 and 4 p.m. Set an alarm. Don't nap after 4 p.m.</li>
+      <li>After late games: chocolate milk, recovery meal, shower, dim lights. Don't scroll in bed.</li>
+      <li>Not asleep after about 20 minutes? Get up, do something calm in low light, then try again.</li>
+      <li>Get outside for 30 minutes of daylight in the morning when you can.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Supplements (ask your doctor first)</h3>
+    <ul class="rules">
+      <li><b>Creatine monohydrate:</b> 3 to 5 g a day, any time. Expect 1 to 2 kg of water weight early. Tell your doctor before blood work since it raises creatinine.</li>
+      <li><b>Vitamin D3:</b> 1,000 to 2,000 IU a day, October to April.</li>
+      <li><b>Whey protein:</b> only to fill gaps. Food first.</li>
+      <li>You can be drug tested as a U SPORTS athlete. Buy only products with the NSF Certified for Sport mark, and keep the receipts.</li>
+      <li>Skip pre-workouts, fat burners and "test boosters".</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Tracking</h3>
+    <ul class="rules">
+      <li>Weigh yourself 3 to 4 mornings a week, after the bathroom and before eating. Use the weekly average.</li>
+      <li>Target gain: 0.25 to 0.45 kg (0.5 to 1 lb) a week. In season, the lower end is fine.</li>
+      <li>Gaining less than 0.1 kg a week for 2 to 3 weeks? Add one snack a day, like a bagel with peanut butter.</li>
+      <li>Gaining more than 0.5 kg a week? Cut about 200 calories, mostly from fat and Sunday starch.</li>
+      <li>Measure your waist at the belly button once a month. Log your main lifts.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <p><b>General guidance, not medical advice.</b> Talk to your doctor about any health concerns, and to the Cougars athletic therapist or a sport dietitian about fuelling.</p>
+    <p>Sources:</p>
+    <ul>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/" target="_blank" rel="noopener">ISSN position stand: protein and exercise</a></li>
+      <li><a href="https://www.researchgate.net/publication/295847724_Position_of_the_Academy_of_Nutrition_and_Dietetics_Dietitians_of_Canada_and_the_American_College_of_Sports_Medicine_Nutrition_and_Athletic_Performance" target="_blank" rel="noopener">Dietitians of Canada, AND and ACSM: nutrition and athletic performance (2016)</a></li>
+      <li><a href="https://journals.humankinetics.com/view/journals/ijsnem/aop/article-10.1123-ijsnem.2025-0260/article-10.1123-ijsnem.2025-0260.xml" target="_blank" rel="noopener">Nordstrøm: nutrition for elite ice hockey (IJSNEM, 2026)</a></li>
+      <li><a href="https://www.gssiweb.org/sports-science-exchange/article/sweat-rate-salt-loss-and-fluid-intake-during-an-intense-on-ice-practice-in-elite-canadian-male-junior-hockey-players-" target="_blank" rel="noopener">Palmer and Spriet: sweat and salt loss in Canadian junior hockey players</a></li>
+      <li><a href="https://hypertension.ca/guidelines/prevention-treatment/health-behaviour-management" target="_blank" rel="noopener">Hypertension Canada: health behaviour guidelines</a></li>
+      <li><a href="https://www.nejm.org/doi/full/10.1056/NEJM200101043440101" target="_blank" rel="noopener">DASH-Sodium trial (NEJM, 2001)</a></li>
+      <li><a href="https://www.mayoclinic.org/diseases-conditions/orthostatic-hypotension/symptoms-causes/syc-20352548" target="_blank" rel="noopener">Mayo Clinic: orthostatic hypotension</a></li>
+      <li><a href="https://www.canada.ca/en/health-canada/services/food-nutrition/food-safety/food-additives/caffeine-foods.html" target="_blank" rel="noopener">Health Canada: caffeine in foods</a></li>
+      <li><a href="https://www.hockeyalberta.ca/uploads/source/Coaching_Resources/Coach_Education/Sleep_Recommendations_for_Athletes.pdf" target="_blank" rel="noopener">Hockey Alberta: sleep recommendations for athletes</a></li>
+      <li><a href="https://clearinghouseforsport.gov.au/kb/?a=815707" target="_blank" rel="noopener">Clearinghouse for Sport (AIS): sleep and athletes</a></li>
+      <li><a href="https://bjsm.bmj.com/content/55/7/356.abstract" target="_blank" rel="noopener">Walsh et al.: sleep and the athlete, 2021 expert consensus (BJSM)</a></li>
+      <li><a href="https://sportintegrity.ca/news/cces-warns-athletes-about-risks-supplement-use" target="_blank" rel="noopener">CCES: supplement risks for athletes</a></li>
+    </ul>
+  </footer>
+</section>
+
+<!-- SHOPPING -->
+<section class="panel" id="p-shopping" hidden>
+  <h2>Weekly shopping list</h2>
+  <p>Covers your breakfasts, lunches, snacks and game fuel for one week. Mom's supper groceries are at the bottom. Pick the week type, check items off as you go, and tap "Superstore" to search the item on realcanadiansuperstore.ca.</p>
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Week type">
+      <button id="modeHome" aria-pressed="true">Home week</button>
+      <button id="modeRoad" aria-pressed="false">Road-trip week</button>
+    </div>
+    <button class="btn" id="copyList">Copy list</button>
+    <button class="btn" id="clearList">Uncheck all</button>
+    <span class="status" id="shopStatus" aria-live="polite"></span>
+  </div>
+  <p class="status" id="weekHint"></p>
+  <div id="shopList"></div>
+  <textarea id="copyFallback" hidden readonly style="width:100%;height:160px;margin-top:8px"></textarea>
+</section>
+
+<!-- MOM -->
+<section class="panel" id="p-mom" hidden>
+  <h2>For Mom: suppers</h2>
+  <p>Breakfast, lunch and snacks are covered in the day plan. Supper does the most work for recovery, so here's what it should look like and where the schedule changes it.</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Part of the plate</th><th>Practice and game days</th><th>Rest days</th></tr></thead>
+    <tbody>
+      <tr><td>Protein</td><td>150 to 200 g cooked meat or fish (1½ to 2 palms)</td><td>150 to 180 g cooked</td></tr>
+      <tr><td>Starch</td><td>1½ to 2 cups rice, pasta or quinoa, or 2 to 3 medium potatoes. About ⅓ of the plate.</td><td>About 1 cup. ¼ of the plate.</td></tr>
+      <tr><td>Vegetables</td><td>At least 2 cups. About ⅓ of the plate.</td><td>2 to 3 cups. Half the plate.</td></tr>
+      <tr><td>Fat</td><td>1 to 2 tbsp oil, butter or avocado in the cooking</td><td>Same</td></tr>
+      <tr><td>Drink</td><td>250 mL milk and water</td><td>Same</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Schedule changes this season</h3>
+  <div class="tblwrap"><table>
+    <thead><tr><th>When</th><th>What changes</th></tr></thead>
+    <tbody id="momTable"></tbody>
+  </table></div>
+
+  <div class="card">
+    <h3>Lower-salt cooking</h3>
+    <ul class="rules">
+      <li>Season with garlic, onion, herbs, lemon or lime, vinegar, pepper and salt-free spice blends.</li>
+      <li>Use low-sodium broth, no-salt-added canned tomatoes and beans (or rinse regular canned beans), and lower-sodium soy sauce.</li>
+      <li>Skip pre-seasoned or marinated packaged meats and deli meats.</li>
+      <li>A little salt on the plate after practice is fine. He sweats a lot of it out.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Supper ideas that fit</h3>
+    <ul class="rules">
+      <li>Sheet-pan salmon, roasted baby potatoes, broccoli and carrots, glass of milk.</li>
+      <li>Lean beef or bison chili with no-salt-added kidney beans over rice, side salad.</li>
+      <li>Chicken and vegetable stir-fry with lower-sodium sauce over 2 cups jasmine rice.</li>
+      <li>Turkey meatballs in no-salt-added tomato sauce over whole-wheat spaghetti, green beans.</li>
+      <li>Pork tenderloin, baked sweet potato, roasted Brussels sprouts.</li>
+      <li>Chicken fajitas: 3 small whole-wheat tortillas, peppers and onions, salsa, Greek yogurt instead of sour cream.</li>
+    </ul>
+    <p style="margin-top:6px">Make extra rice, pasta or chicken when you can. Leftovers become his lunches.</p>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+const M=(h,m)=>h*60+(m||0);
+const KINDS={food:'Food',water:'Water',sleep:'Sleep',train:'Train',game:'Game',plan:'Plan'};
+
+/* ---------- day types ---------- */
+const wake=(t,extra)=>[[t,'sleep','Wake up',extra||'Sit up for a few seconds before you stand.'],[t,'water','500 mL water','First thing.']];
+const ICE_PRACTICE=[
+ [M(16),'train','Practice 4:00 to 5:45','Drink 500 to 1,000 mL per hour. Sports drink on hard days or if you showed up thirsty.'],
+ [M(17,50),'food','Right after: 500 mL chocolate milk','Before you shower or drive home.']];
+const SUPPER=[[M(18,30),'food','Supper (Mom)','Training-day plate: protein, 1½ to 2 cups starch, 2 cups vegetables, glass of milk.'],[M(18,30),'water','500 mL with supper','']];
+const PRE_PRACTICE=(food,alt)=>[[M(14),'water','Pee check','Pale like lemonade is good. Dark? Drink 300 to 450 mL now.'],[M(15),'food','Pre-practice snack',food,alt],[M(15),'water','500 mL water','Leave for the rink with a full bottle.']];
+const BEDSNACK=(d,a)=>[['BED-60','food','Before-bed protein',d,a]];
+const GAMEBLOCK=(g,label)=>[
+ [g-70,'water','Pee check at the rink','Dark? Drink 250 to 500 mL now.'],
+ [g-60,'food','Top-up','1 banana (or 2 dates) and 250 mL sports drink.'],
+ [g,'game',label,'500 mL sports drink each intermission. Orange slices if you want them.'],
+ [g+165,'food','500 mL chocolate milk','As soon as you are off the ice.']];
+
+const T={
+ lift:{name:'Lift + practice day',short:'Lift',col:'--train',wake:M(6),early:M(21,30),
+  stats:['~4,000','~200 g','5–6 L'],carbs:'~570 g',
+  rows:[...wake(M(6)),
+   [M(6,15),'food','Pre-lift snack','1 banana, 1 slice toast with honey, 250 mL milk.','No appetite? 500 mL chocolate milk instead. Never lift on nothing.'],
+   [M(7),'train','Team training 7:00 to 8:00','Sip 500 to 750 mL water through the session.'],
+   [M(8,30),'food','Breakfast at home','Overnight oats jar: 80 g oats, ½ scoop whey, 250 mL milk, 1 cup berries, 1 tbsp chia.','Swap: 3 egg muffins, a bagel and 250 mL orange juice.'],
+   [M(9,30),'water','Fill your 1 L bottle','Take it to class. Finish it by lunch.'],
+   [M(11,15),'food','Snack between classes','1 apple and a small handful of unsalted almonds (25 g).','Swap: a pear and a cheese string.'],
+   [M(13),'food','Lunch','Chicken burrito bowl: 100 g chicken, 1½ cups rice, ½ cup rinsed black beans, peppers, salsa, ¼ avocado.','Swap: 2 chicken and hummus wraps with an apple.'],
+   [M(13),'water','500 mL with lunch',''],
+   ...PRE_PRACTICE('1 whole-grain bagel with jam and 1 banana.'),
+   ...ICE_PRACTICE,...SUPPER,
+   ...BEDSNACK('1¼ cups cottage cheese with berries.','Swap: 300 g Greek yogurt with 1 tbsp peanut butter.')]},
+ practice:{name:'Practice day',short:'Practice',col:'--food',wake:M(7,30),early:M(21,30),
+  stats:['~3,900','~200 g','4.5–5.5 L'],carbs:'~560 g',
+  rows:[...wake(M(7,30)),
+   [M(8),'food','Breakfast','Parfait: 175 g high-protein Greek yogurt, ¾ cup granola, 1 banana. Plus 2 hard-boiled eggs.','Swap: 3 whole-grain waffles, 2 tbsp maple syrup, Greek yogurt and berries.'],
+   [M(9),'water','Fill your 1 L bottle','Finish it by lunch.'],
+   [M(11),'food','Mid-morning snack','2 slices whole-grain toast with 2 tbsp peanut butter and a banana.','Class day? Pack it as a sandwich and eat it between classes at 11:15.'],
+   [M(12,45),'food','Lunch','2 cups whole-wheat pasta with 120 g lean ground turkey in no-salt-added tomato sauce, side salad.','Swap: chicken burrito bowl.'],
+   [M(12,45),'water','500 mL with lunch',''],
+   ...PRE_PRACTICE('4 Medjool dates and 250 mL milk.','Swap: a bagel with jam and a banana.'),
+   ...ICE_PRACTICE,...SUPPER,
+   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and ½ cup berries.','Swap: 1¼ cups cottage cheese with berries.')]},
+ tuesday:{name:'Practice + night class',short:'Tue',col:'--plan',wake:M(7,30),early:M(22,45),
+  stats:['~3,850','~200 g','4.5–5.5 L'],carbs:'~540 g',
+  rows:[...wake(M(7,30)),
+   [M(8),'food','Breakfast','2 eggs and ½ cup egg whites scrambled, 2 slices whole-grain toast with jam, 250 mL orange juice.'],
+   [M(9),'water','Fill your 1 L bottle','Finish it by lunch.'],
+   [M(11),'food','Mid-morning snack','2 slices whole-grain toast with 2 tbsp peanut butter and a banana.'],
+   [M(12,45),'food','Lunch','2 cups whole-wheat pasta with 120 g lean ground turkey in no-salt-added tomato sauce, side salad.'],
+   [M(12,45),'water','500 mL with lunch',''],
+   [M(14,30),'plan','Pack your bag','Mom\'s supper container, an apple, a cheese string, a scoop of protein in a shaker, full 1 L bottle.'],
+   ...PRE_PRACTICE('1 whole-grain bagel with jam and 1 banana.'),
+   ...ICE_PRACTICE,
+   [M(18,15),'food','Supper on campus','Mom\'s packed plate. Microwave it before class.'],
+   [M(18,15),'water','500 mL with supper','Refill the bottle for class.'],
+   [M(19),'plan','Night class 7:00 to 9:45','Keep the bottle on your desk. Finish about 500 mL by the break.'],
+   [M(20,15),'food','Class break snack','1 apple and 1 cheese string.'],
+   [M(22,10),'food','Home: protein shake','1 scoop whey in 300 mL milk.']]},
+ travel:{name:'Travel day',short:'Travel',col:'--sleep',wake:M(7,30),early:M(22),
+  stats:['~3,800','~190 g','4.5–5 L'],carbs:'~600 g',
+  rows:[...wake(M(7,30)),
+   [M(8),'food','Big breakfast','Overnight oats jar, 2 hard-boiled eggs and 250 mL orange juice.'],
+   [M(10),'train','Practice 10:00','Short skate. Sip water.'],
+   [M(10,40),'food','Right after: 500 mL chocolate milk and a banana',''],
+   [M(11),'plan','Bus at 11:00','Pack: 2 chicken wraps, 2 bagels, 2 pieces of fruit, unsalted trail mix, granola bars, peanut butter packs, sports drink powder, empty 1 L bottle (fill it past airport security).'],
+   [M(12,30),'food','Lunch on the road','Your packed wraps, or a team meal of rice or pasta with chicken.'],
+   [M(12,30),'water','About 500 mL every 2 hours of travel','Planes and buses dry you out.'],
+   [M(15,30),'food','Afternoon snack','Bagel with peanut butter and a piece of fruit.'],
+   [M(18,30),'food','Supper out','Grilled chicken, fish or steak with rice, pasta or potato and vegetables. Skip fried food and creamy sauces. Game tomorrow, so take the extra bread or rice.'],
+   ...BEDSNACK('Greek yogurt cup, or 500 mL milk with a granola bar.')]},
+ homegame:{name:'Home game day',short:'Home game',col:'--game',wake:M(7,30),early:M(24),game:true,
+  stats:['~4,000','~190 g','5–6 L'],carbs:'~630 g',
+  rows:[...wake(M(7,30)),
+   [M(8),'food','Breakfast','2 egg muffins, 1 whole-grain bagel, 1 banana, 250 mL orange juice.'],
+   [M(10),'train','Morning ice 10:00','Sip water.'],
+   [M(10,50),'food','Right after: 500 mL chocolate milk',''],
+   [M(12,30),'food','Lunch','2 chicken and hummus wraps and an apple.'],
+   [M(12,30),'water','500 mL with lunch',''],
+   [M(13,30),'sleep','Nap 20 to 30 minutes','Set an alarm. Longer naps leave you groggy.'],
+   [M(15,30),'food','Pre-game meal','2½ cups pasta, 80 to 100 g chicken, 1 cup low-sodium tomato sauce, 1 dinner roll, 250 mL juice. Low fat, low fibre, nothing new.'],
+   [M(15,30),'water','500 to 600 mL',''],
+   ...GAMEBLOCK(M(19),'Game 7:00 at the Co-operators Centre'),
+   [M(22,30),'food','Recovery meal at home','Saved supper plate, a bit smaller than usual, plus 500 mL water.']]},
+ homegameNI:{name:'Home game day',short:'Home game',col:'--game',wake:M(8,30),early:M(24),game:true,
+  stats:['~4,000','~190 g','5–6 L'],carbs:'~630 g',
+  rows:[...wake(M(8,30)),
+   [M(9),'food','Breakfast','2 egg muffins, 1 whole-grain bagel, 1 banana, 250 mL orange juice.'],
+   [M(10),'water','Fill your 1 L bottle',''],
+   [M(11),'food','Snack','175 g high-protein yogurt and an apple.'],
+   [M(12,30),'food','Lunch','2 chicken and hummus wraps and an apple.'],
+   [M(12,30),'water','500 mL with lunch',''],
+   [M(13,30),'sleep','Nap 20 to 30 minutes','Set an alarm.'],
+   [M(15,30),'food','Pre-game meal','2½ cups pasta, 80 to 100 g chicken, 1 cup low-sodium tomato sauce, 1 dinner roll, 250 mL juice.'],
+   [M(15,30),'water','500 to 600 mL',''],
+   ...GAMEBLOCK(M(19),'Game 7:00 at the Co-operators Centre'),
+   [M(22,30),'food','Recovery meal at home','Saved supper plate, a bit smaller than usual, plus 500 mL water.']]},
+ homegame5:{name:'Home game day (5 p.m.)',short:'Home 5pm',col:'--game',wake:M(8,30),early:M(22,30),game:true,
+  stats:['~3,850','~185 g','5–6 L'],carbs:'~610 g',
+  rows:[...wake(M(8,30)),
+   [M(9),'food','Breakfast','Overnight oats jar, 250 mL orange juice, 1 slice toast with peanut butter.'],
+   [M(10),'water','Fill your 1 L bottle',''],
+   [M(11),'food','Snack','175 g high-protein yogurt and an apple.'],
+   [M(13,30),'food','Pre-game meal','2 cups white rice, 100 g chicken, ½ cup cooked carrots, 1 tbsp low-sodium teriyaki, 1 banana, 250 mL juice.'],
+   [M(13,30),'water','500 to 600 mL',''],
+   [M(14,15),'sleep','Nap 20 to 30 minutes','Set an alarm.'],
+   ...GAMEBLOCK(M(17),'Game 5:00 at the Co-operators Centre'),
+   [M(20,30),'food','Supper (Mom)','Training-day plate.']]},
+ daytrip:{name:'Road game (bus day trip)',short:'Away',col:'--gold',wake:M(8,30),early:M(26),game:true,
+  stats:['~4,000','~190 g','5–6 L'],carbs:'~630 g',
+  rows:[...wake(M(8,30)),
+   [M(9),'food','Breakfast','Overnight oats jar, 250 mL orange juice, 1 slice toast with peanut butter.'],
+   [M(11,30),'food','Lunch before the bus','Chicken burrito bowl with 2 cups rice.'],
+   [M(11,30),'water','500 mL with lunch',''],
+   [M(12,30),'plan','Bus at 12:30','Cooler bag: pre-game meal container (pasta or rice bowl), 2 bananas, 2 dates, 500 mL chocolate milk, a chicken wrap for the ride home, sports drink powder, two 1 L bottles.'],
+   [M(12,30),'water','Sip on the bus','About 500 mL every 2 hours.'],
+   [M(15,30),'food','Pre-game meal','Team meal if there is one: pasta or rice with chicken, bread, juice. If not, eat your packed meal.'],
+   ...GAMEBLOCK(M(19),'Game 7:00'),
+   [M(22,15),'food','On the bus','Chicken wrap and a piece of fruit. Drink about 1 L on the ride home.']]},
+ roadgame:{name:'Road trip game day',short:'Road',col:'--gold',wake:M(7,30),early:M(23,30),game:true,
+  stats:['~4,000','~190 g','5–6 L'],carbs:'~630 g',
+  rows:[...wake(M(7,30)),
+   [M(8),'food','Team or hotel breakfast','Eggs, oatmeal or toast, fruit, yogurt and juice. Go easy on bacon and sausage.'],
+   [M(10),'train','Morning ice 10:00','Sip water.'],
+   [M(10,50),'food','Right after: chocolate milk or a banana','Pack 2 shelf-stable chocolate milk cartons for the trip.'],
+   [M(12,30),'food','Lunch','Rice or pasta with chicken, bread, fruit and milk.'],
+   [M(13,30),'sleep','Nap 20 to 30 minutes','Set an alarm.'],
+   [M(15,30),'food','Pre-game meal','Pasta with tomato sauce and chicken, bread, juice. Low fat, nothing new.'],
+   [M(15,30),'water','500 to 600 mL',''],
+   ...GAMEBLOCK(M(19),'Game 7:00'),
+   [M(22,30),'food','Recovery meal','Team meal: protein, rice or pasta, vegetables, milk. If it\'s pizza, have 2 slices plus milk or a protein shake.']]},
+ roadgameNI:null,
+ roadgame3:{name:'Road trip game day (3 p.m.)',short:'Road 3pm',col:'--gold',wake:M(7,30),early:M(23),game:true,
+  stats:['~3,850','~185 g','5–6 L'],carbs:'~610 g',
+  rows:[...wake(M(7,30)),
+   [M(8),'food','Big breakfast','Team or hotel breakfast: eggs, oatmeal, toast, fruit, yogurt, juice.'],
+   [M(9),'water','Fill your 1 L bottle',''],
+   [M(11,30),'food','Pre-game meal','2 cups rice or pasta, 100 g chicken, cooked vegetables, a banana, juice.'],
+   [M(11,30),'water','500 to 600 mL',''],
+   ...GAMEBLOCK(M(15),'Game 3:00'),
+   [M(18,30),'food','Recovery supper','Team meal: protein, starch, vegetables, milk.'],
+   [M(19,30),'plan','Travel home','Refill your bottle. Snack on a sandwich, yogurt or fruit. About 500 mL every 2 hours.']]},
+ cubs:{name:'Cougar Cubs Sunday',short:'Cubs',col:'--water',wake:M(9),early:M(21,30),
+  stats:['~3,300','~185 g','3.5–4 L'],carbs:'~380 g',
+  rows:[...wake(M(9),'After a late bus night, get up by 9:15 and nap later instead of sleeping in.'),
+   [M(9,15),'food','Light breakfast','1 bagel with peanut butter, 1 banana, 250 mL milk.'],
+   [M(10,30),'train','Cougar Cubs 10:30 to 12:15','Bring a full 1 L bottle. Drink 500 to 750 mL.'],
+   [M(12,45),'food','Brunch','3 eggs and ½ cup egg whites with spinach and mushrooms, 2 slices toast, ½ avocado, an orange.'],
+   [M(12,45),'water','500 mL',''],
+   [M(15,30),'food','Snack','1 apple with 2 tbsp peanut butter, plus 175 g Greek yogurt with ½ cup granola.'],
+   [M(16),'plan','Sunday food prep (about 1 hour)','4 overnight oats jars, 12 egg muffins, 1 kg chicken baked and sliced, a big pot of rice, 6 hard-boiled eggs.'],
+   [M(18),'food','Supper (Mom)','Rest-day plate: protein, about 1 cup starch, half the plate vegetables.'],
+   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and berries.')]},
+ off:{name:'Off day',short:'Off',col:'--muted',wake:M(8,30),early:M(21,30),
+  stats:['~3,100','~185 g','3–3.5 L'],carbs:'~335 g',
+  rows:[...wake(M(8,30),'Keep it within about an hour of your weekday wake-up.'),
+   [M(9,30),'food','Brunch','3 eggs and ½ cup egg whites with spinach and mushrooms, 2 slices toast, ½ avocado, an orange.'],
+   [M(10),'plan','Get outside','30 minutes of daylight.'],
+   [M(10,30),'water','Fill your 1 L bottle','Rest days still need 3 to 3.5 L.'],
+   [M(13),'food','Lunch','Lentil-quinoa salad (1 cup lentils, ½ cup quinoa, vegetables, olive-oil dressing) and a whole-grain pita.'],
+   [M(15,30),'food','Snack','Apple with 2 tbsp peanut butter, plus Greek yogurt with granola.'],
+   [M(16),'plan','Sunday food prep (about 1 hour)','4 overnight oats jars, 12 egg muffins, 1 kg chicken baked and sliced, a big pot of rice, 6 hard-boiled eggs.','sun'],
+   [M(18),'food','Supper (Mom)','Rest-day plate: protein, about 1 cup starch, half the plate vegetables.'],
+   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and berries.')]}
+};
+// road game without morning ice
+T.roadgameNI=Object.assign({},T.roadgame,{rows:T.roadgame.rows.filter(r=>!(r[0]===M(10)&&r[1]==='train')&&!(r[0]===M(10,50)))});
+
+/* ---------- calendar (from the Cougars Oct 12 to Dec 6 calendar) ---------- */
+const CAL={
+'2026-10-19':['practice',['Class 10:00 to 12:45','Practice 4:00 to 5:45 (Co-op)','No team training']],
+'2026-10-20':['tuesday',['Practice 4:00 to 5:45','Night class 7:00 to 9:45']],
+'2026-10-21':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
+'2026-10-22':['practice',['Practice 4:00 to 5:45']],
+'2026-10-23':['homegame',['Morning ice 10:00','vs Huskies 7:00 p.m., Co-operators Centre']],
+'2026-10-24':['daytrip',['Bus loads 12:30','@ Huskies 7:00 p.m., Merlis Belsher Place, Saskatoon']],
+'2026-10-25':['cubs',['Cougar Cubs 10:30 to 12:15']],
+'2026-10-26':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
+'2026-10-27':['tuesday',['Practice 4:00 to 5:45','Night class 7:00 to 9:45']],
+'2026-10-28':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
+'2026-10-29':['practice',['Practice 4:00 to 5:45']],
+'2026-10-30':['off',['Bye weekend']],
+'2026-10-31':['off',['Bye weekend']],
+'2026-11-01':['cubs',['Cougar Cubs 10:30 to 12:15']],
+'2026-11-02':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
+'2026-11-03':['tuesday',['Practice 4:00 to 5:45','Night class 7:00 to 9:45']],
+'2026-11-04':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
+'2026-11-05':['practice',['Practice 4:00 to 5:45']],
+'2026-11-06':['homegame',['Morning ice 10:00','vs Bisons 7:00 p.m., Co-operators Centre']],
+'2026-11-07':['daytrip',['Bus loads 12:30','@ Bisons 7:00 p.m., Virden, MB']],
+'2026-11-08':['cubs',['Cougar Cubs 10:30 to 12:15']],
+'2026-11-09':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
+'2026-11-10':['tuesday',['Practice 4:00 to 5:45','Night class 7:00 to 9:45']],
+'2026-11-11':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
+'2026-11-12':['travel',['Practice 10:00 to 10:30','Bus 11:00 to the airport','Trip to TWU (Langley, BC)']],
+'2026-11-13':['roadgame',['Morning ice 10:00 to 10:45','@ TWU 7:00 p.m., Langley']],
+'2026-11-14':['roadgame3',['@ TWU 3:00 p.m., Langley']],
+'2026-11-15':['off',['Day off']],
+'2026-11-16':['practice',['Class 10:00 to 12:45','Practice 4:00 to 5:45','No team training']],
+'2026-11-17':['tuesday',['Practice 4:00 to 5:45','Night class 7:00 to 9:45']],
+'2026-11-18':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
+'2026-11-19':['practice',['Practice 4:00 to 5:45']],
+'2026-11-20':['homegameNI',['vs UBC 7:00 p.m., Co-operators Centre']],
+'2026-11-21':['homegame5',['vs UBC 5:00 p.m., Co-operators Centre']],
+'2026-11-22':['cubs',['Cougar Cubs 10:30 to 12:15']],
+'2026-11-23':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
+'2026-11-24':['tuesday',['Practice 4:00 to 5:45','Night class 7:00 to 9:45']],
+'2026-11-25':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
+'2026-11-26':['travel',['Practice 10:00 to 10:30','Bus 11:00','Trip to MacEwan (Edmonton)']],
+'2026-11-27':['roadgameNI',['@ MacEwan 7:00 p.m., Rogers Place']],
+'2026-11-28':['roadgame3',['@ MacEwan 3:00 p.m., Rogers Place']],
+'2026-11-29':['off',['Day off']],
+'2026-11-30':['practice',['Class 10:00 to 12:45','Practice 4:00 to 5:45','No team training']],
+'2026-12-01':['tuesday',['Practice 4:00 to 5:45','Night class 7:00 to 9:45']],
+'2026-12-02':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
+'2026-12-03':['practice',['Practice 4:00 to 5:45']],
+'2026-12-04':['homegame',['Morning ice 10:00','vs Huskies 7:00 p.m., Co-operators Centre']],
+'2026-12-05':['daytrip',['Bus loads 12:30','@ Huskies 7:00 p.m., Merlis Belsher Place, Saskatoon']],
+'2026-12-06':['cubs',['Cougar Cubs 10:30 to 12:15']]
+};
+const TZ={'2026-11-12':'Langley is 2 hours behind Regina. Eat and sleep on local time.','2026-11-13':'Times are Langley (Pacific) time, 2 hours behind Regina.','2026-11-14':'Times are Langley (Pacific) time, 2 hours behind Regina.','2026-11-26':'Edmonton is 1 hour behind Regina. Eat and sleep on local time.','2026-11-27':'Times are Edmonton time, 1 hour behind Regina.','2026-11-28':'Times are Edmonton time, 1 hour behind Regina.'};
+const START='2026-10-19', END='2026-12-06';
+
+/* ---------- date helpers ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const addDays=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const longDate=k=>{const d=parse(k);return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]+', '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]+' '+d.getDate()};
+function fmt(min){let m=((min%1440)+1440)%1440;let h=Math.floor(m/60),mm=m%60;const ap=h<12?'a.m.':'p.m.';h=h%12||12;return h+':'+pad(mm)+' '+ap}
+function fmtShort(min){let m=((min%1440)+1440)%1440;let h=Math.floor(m/60),mm=m%60;const ap=h<12?'am':'pm';h=h%12||12;return h+':'+pad(mm)+ap}
+const typeOf=k=>CAL[k]?CAL[k][0]:(parse(k).getDay()===0?'off':'practice');
+const isGame=k=>!!T[typeOf(k)].game;
+
+/* ---------- sleep math ---------- */
+function bedFor(k){ // lights-out on the night of day k
+  const t=T[typeOf(k)], next=T[typeOf(addDays(k,1))];
+  const target=Math.min(M(23), next.wake+1440-M(8,15));
+  const bed=Math.max(t.early,target);
+  return {bed, sleep: next.wake+1440-bed, nextWake: next.wake};
+}
+const hm=m=>Math.floor(m/60)+' h'+(m%60?' '+pad(m%60)+' m':'');
+
+/* ---------- render: day plan ---------- */
+let sel=null, filt='all';
+const todayKey=key(new Date());
+function clampKey(k){return k<START?START:(k>END?END:k)}
+function weekStart(k){const d=parse(k);const dow=(d.getDay()+6)%7;d.setDate(d.getDate()-dow);return key(d)}
+function renderWeek(){
+  const ws=weekStart(sel); const box=document.getElementById('days'); box.innerHTML='';
+  const we=addDays(ws,6);
+  document.getElementById('wkLabel').textContent=MON[parse(ws).getMonth()]+' '+parse(ws).getDate()+' to '+MON[parse(we).getMonth()]+' '+parse(we).getDate();
+  for(let i=0;i<7;i++){const k=addDays(ws,i);const b=document.createElement('button');b.className='day';const inRange=k>=START&&k<=END;
+    const t=T[typeOf(k)];
+    b.innerHTML='<span class="now">'+(k===todayKey?'Today':'')+'</span><div class="dw">'+DOW[parse(k).getDay()]+'</div><div class="dn">'+parse(k).getDate()+'</div><span class="dot" style="background:var('+t.col+')"></span>';
+    b.setAttribute('aria-label',longDate(k)+', '+t.name);
+    b.setAttribute('aria-pressed',k===sel?'true':'false');
+    if(!inRange){b.classList.add('out');b.disabled=true}else b.onclick=()=>{sel=k;renderAll()};
+    box.appendChild(b)}
+  document.getElementById('prevWk').disabled=ws<=START;
+  document.getElementById('nextWk').disabled=addDays(ws,7)>END;
+}
+function renderDay(){
+  const k=sel, ty=typeOf(k), t=T[ty];
+  document.getElementById('dDate').textContent=longDate(k)+(k===todayKey?' · Today':'');
+  document.getElementById('dType').textContent=t.name;
+  document.getElementById('dEvents').innerHTML=(CAL[k]?CAL[k][1]:[]).map(e=>'<span class="ev">'+e+'</span>').join('');
+  const s=bedFor(k);
+  document.getElementById('dStats').innerHTML=
+   [['Calories',t.stats[0]],['Protein',t.stats[1]],['Water',t.stats[2]],['Lights out',fmt(s.bed>=1440?s.bed-1440:s.bed).replace(' ',' ')]]
+   .map(([a,b])=>'<div class="stat"><div class="k">'+a+'</div><div class="v">'+b+'</div></div>').join('');
+  // callouts
+  const c=[];
+  const prev=bedFor(addDays(k,-1));
+  if(k>START&&prev.sleep<M(8)) c.push('<b>Short night ('+hm(prev.sleep)+').</b> Take a 20 to 30 minute nap between 1 and 4 p.m. if your schedule allows.');
+  if(!t.game&&isGame(addDays(k,1))) c.push('<b>Game tomorrow.</b> Add 1 extra cup of rice or pasta at lunch and a slice of toast with honey before bed. Keep the water going all day.');
+  if(TZ[k]) c.push('<b>Time zone.</b> '+TZ[k]);
+  if(CAL[k]&&CAL[k][1][0]==='Bye weekend') c.push('<b>Bye weekend.</b> Catch up on sleep, keep protein high, and get ahead on food prep.');
+  if(s.sleep<M(8)) c.push('<b>Tonight is short</b> ('+hm(s.sleep)+' before a '+fmt(s.nextWake)+' wake-up). Get to bed as fast as you can and plan a nap tomorrow.');
+  document.getElementById('dCallouts').innerHTML=c.map(x=>'<div class="callout">'+x+'</div>').join('');
+  // timeline
+  const isSun=parse(k).getDay()===0;
+  let rows=t.rows.filter(r=>!(r[4]==='sun'&&!isSun)).map(r=>{let tm=r[0];if(typeof tm==='string'){tm=s.bed-Number(tm.split('-')[1])}return {tm,k:r[1],h:r[2],d:r[3],a:r[4]==='sun'?'':r[4]}});
+  const bedTxt=s.bed>=M(25)?'Lights out as soon as you get home':'Lights out';
+  rows.push({tm:s.bed-30,k:'sleep',h:'Screens off',d:'Phone on the charger. Dim the lights.'});
+  rows.push({tm:s.bed,k:'sleep',h:bedTxt,d:'Wake-up tomorrow: '+fmt(s.nextWake)+'. That is '+hm(s.sleep)+' in bed.'});
+  rows.sort((a,b)=>a.tm-b.tm);
+  const tl=document.getElementById('timeline');
+  tl.innerHTML=rows.filter(r=>filt==='all'||r.k===filt||false).map(r=>
+   '<li class="k-'+r.k+'"><span class="tm">'+fmtShort(r.tm)+'</span><span class="tag">'+KINDS[r.k]+'</span><span class="rh">'+r.h+'</span>'+
+   (r.d?'<div class="rd">'+r.d+'</div>':'')+(r.a?'<div class="ra">'+r.a+'</div>':'')+'</li>').join('');
+}
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;
+  document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));renderDay()});
+document.getElementById('prevWk').onclick=()=>{sel=clampKey(addDays(weekStart(sel),-7));if(sel<START)sel=START;renderAll()};
+document.getElementById('nextWk').onclick=()=>{let n=addDays(weekStart(sel),7);sel=clampKey(n);renderAll()};
+
+/* ---------- season grid ---------- */
+const LEG=[['lift','Lift + practice'],['practice','Practice'],['tuesday','Practice + night class'],['homegame','Home game'],['daytrip','Road game'],['travel','Travel day'],['cubs','Cougar Cubs'],['off','Off']];
+function renderSeason(){
+  document.getElementById('legend').innerHTML=LEG.map(([t,l])=>'<span><i style="background:var('+T[t].col+')"></i>'+l+'</span>').join('');
+  const g=document.getElementById('seasonGrid');
+  let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>'<div class="hd">'+d+'</div>').join('');
+  for(let k=START;k<=END;k=addDays(k,1)){const t=T[typeOf(k)];const d=parse(k);
+    const lbl=(d.getDate()===1||k===START)?MON[d.getMonth()]+' '+d.getDate():d.getDate();
+    h+='<button class="cell'+(k===todayKey?' today':'')+'" style="--tc:var('+t.col+')" data-k="'+k+'" aria-label="'+longDate(k)+', '+t.name+'"><span class="n">'+lbl+'</span><span class="s">'+t.short+'</span></button>'}
+  g.innerHTML=h;
+  g.onclick=e=>{const b=e.target.closest('.cell');if(!b)return;sel=b.dataset.k;show('today');renderAll();window.scrollTo(0,0)};
+}
+
+/* ---------- targets table ---------- */
+function renderTargets(){
+  const list=[['lift','Lift + practice (most Mon and Wed)'],['practice','Practice only (Thu, some Mon)'],['tuesday','Practice + night class (Tue)'],['travel','Travel day (Thu before road trips)'],['homegame','Game day (7 p.m.)'],['homegame5','Game day (3 or 5 p.m.)'],['cubs','Cougar Cubs Sunday'],['off','Off day']];
+  document.getElementById('targetsBody').innerHTML=list.map(([t,l])=>'<tr><td>'+l+'</td><td>'+T[t].stats[0]+'</td><td>'+T[t].stats[1]+'</td><td>'+T[t].carbs+'</td><td>'+T[t].stats[2]+'</td></tr>').join('');
+}
+
+/* ---------- mom table ---------- */
+function renderMom(){
+  const r=[
+   ['Every Tuesday','Pack supper in a microwave container by 3:15 p.m. He eats it on campus between practice (ends 5:45) and his 7:00 night class.'],
+   ['Home Fridays: Oct 23, Nov 6, Nov 20, Dec 4','Pre-game meal at 3:30 p.m.: pasta or rice, lean chicken, low-sodium tomato sauce, bread, juice. Then save a smaller plate for about 10:30 p.m. after the game.'],
+   ['Bus Saturdays: Oct 24, Nov 7, Dec 5','Bus leaves at 12:30 p.m. Pack a pre-game meal container (pasta or rice bowl with chicken) and a chicken wrap for the ride home. He gets back around 1:30 a.m., so no supper at home.'],
+   ['Sat Nov 21 (5 p.m. home game)','Supper around 8:30 p.m. after the game.'],
+   ['Road trips: Nov 12 to 14 (Langley) and Nov 26 to 28 (Edmonton)','No suppers at home Thursday to Saturday. Leftover chicken and rice for his travel wraps is a big help on the Wednesday.'],
+   ['Bye weekend: Oct 30 and 31','Normal suppers. Rest-day plate is fine.'],
+   ['Sundays','Rest-day plate. Usual time works.']];
+  document.getElementById('momTable').innerHTML=r.map(([a,b])=>'<tr><td><b>'+a+'</b></td><td>'+b+'</td></tr>').join('');
+}
+
+/* ---------- shopping ---------- */
+const SHOP=[
+ ['Produce',[
+  ['Bananas','15','10','Pre-lift, pre-practice and game top-ups'],
+  ['Apples','7','5',''],
+  ['Pears','2','1',''],
+  ['Oranges or clementines','8','6','Brunch and game intermissions'],
+  ['Avocados','3','2',''],
+  ['Baby spinach','1 clamshell','1 clamshell',''],
+  ['Bell peppers','4','2','Burrito bowls and egg muffins'],
+  ['Mushrooms','1 pack','1 pack','Egg muffins and Sunday eggs'],
+  ['Salad greens','1 clamshell','1 clamshell',''],
+  ['Medjool dates','1 container','1 container','Pre-practice and game top-ups']]],
+ ['Bread and bakery',[
+  ['Whole-grain bagels','12 (2 bags)','12 (2 bags)','Some go in the travel bag'],
+  ['Whole-grain bread','1 loaf','1 loaf',''],
+  ['Large whole-wheat tortillas','1 pack','1 pack','Chicken wraps'],
+  ['Whole-grain pitas','1 pack','0','Off-day lunch'],
+  ['Rice cakes','1 pack','1 pack','']]],
+ ['Meat',[
+  ['Boneless skinless chicken breast','1.5 kg','1 kg','Bake on Sunday for bowls and wraps'],
+  ['Lean ground turkey','500 g','500 g','Pasta lunches']]],
+ ['Dairy and eggs',[
+  ['1% milk','4 L','3 L',''],
+  ['1% chocolate milk','3 L','2 L','500 mL after every practice and game'],
+  ['Shelf-stable chocolate milk cartons','0','4','For the road trip bag'],
+  ['High-protein Greek yogurt (plain or vanilla)','3 tubs (650 to 750 g)','2 tubs',''],
+  ['High-protein yogurt cups','4','2','Game-day snacks'],
+  ['1% or 2% cottage cheese','2 tubs (500 g)','1 tub','Before-bed protein'],
+  ['Cheese strings','1 pack','1 pack','Tuesday class snack'],
+  ['Eggs','2 dozen','1½ dozen','Egg muffins and breakfasts'],
+  ['Liquid egg whites','1 L','500 mL','']]],
+ ['Pantry',[
+  ['Large-flake oats','1 kg','1 kg','Overnight oats'],
+  ['Chia seeds','1 bag','0','Lasts a few weeks'],
+  ['Lower-sugar granola','1 bag','1 bag',''],
+  ['Whole-grain O\'s cereal','1 box','0',''],
+  ['Brown rice and white rice','1 bag each','1 bag each',''],
+  ['Quinoa','1 bag','0','Lasts a few weeks'],
+  ['Whole-wheat pasta','900 g','450 g',''],
+  ['No-salt-added black beans','2 cans','1 can',''],
+  ['No-salt-added lentils','2 cans','1 can','Off-day lunch'],
+  ['No-salt-added tomato or pasta sauce','2 jars','1 jar',''],
+  ['Natural peanut butter','1 jar','1 jar + single packs',''],
+  ['Honey, jam, maple syrup','Top up','Top up',''],
+  ['Hummus','1 tub','1 tub',''],
+  ['Salsa','1 jar','1 jar',''],
+  ['Lower-sodium teriyaki sauce','1 bottle','0','Lasts a few weeks'],
+  ['Unsalted almonds','1 bag','1 bag',''],
+  ['Unsalted trail mix','0','1 bag','Travel bag'],
+  ['Lower-sodium granola bars','1 box','2 boxes','Travel bag']]],
+ ['Frozen',[
+  ['Frozen berries','2 bags (600 g)','1 bag','Overnight oats and bedtime bowls'],
+  ['Whole-grain frozen waffles','1 box','0','']]],
+ ['Drinks',[
+  ['Sports drink powder or bottles','About 5 L worth','About 6 L worth','Ice and games only'],
+  ['100% orange juice','1.75 L','1 L','']]],
+ ['Supplements (ask your doctor first)',[
+  ['Creatine monohydrate, NSF Certified for Sport','1 tub','0','Lasts about 2 months'],
+  ['Whey protein isolate, NSF Certified for Sport','1 tub','0','Lasts a few weeks'],
+  ['Vitamin D3 1,000 IU','1 bottle','0','Lasts months']]],
+ ['For Mom\'s suppers (optional)',[
+  ['Salmon fillets','1 pack','—',''],
+  ['Pork tenderloin','1','—',''],
+  ['Lean ground beef or bison','500 g','—','Chili'],
+  ['Baby potatoes and sweet potatoes','1 bag each','—','Potassium'],
+  ['Broccoli, carrots, green beans, Brussels sprouts','Week\'s worth','—',''],
+  ['No-salt-added kidney beans and diced tomatoes','2 cans each','—',''],
+  ['Low-sodium broth','1 carton','—','']]]
+];
+let mode='home', checks={};
+try{checks=JSON.parse(localStorage.getItem('fuelChecks')||'{}')}catch(e){checks={}}
+try{const m=localStorage.getItem('fuelMode');if(m==='road'||m==='home')mode=m}catch(e){}
+const save=()=>{try{localStorage.setItem('fuelChecks',JSON.stringify(checks));localStorage.setItem('fuelMode',mode)}catch(e){}};
+const shopUrl=n=>'https://www.realcanadiansuperstore.ca/en/search?search-bar='+encodeURIComponent(n.replace(/\(.*?\)/g,'').replace(/, NSF.*$/,'').replace(/ or .*$/,'').trim());
+function renderShop(){
+  document.getElementById('modeHome').setAttribute('aria-pressed',mode==='home');
+  document.getElementById('modeRoad').setAttribute('aria-pressed',mode==='road');
+  document.getElementById('weekHint').textContent=mode==='home'
+   ?'Home weeks: Oct 19, Oct 26, Nov 2, Nov 16 and Nov 30. One road Saturday by bus in most of them.'
+   :'Road-trip weeks: Nov 9 (Langley) and Nov 23 (Edmonton). Away Thursday to Saturday, so fewer meals at home.';
+  let h='';
+  SHOP.forEach(([sec,items],si)=>{
+    const rows=items.filter(it=>{const q=mode==='home'?it[1]:it[2];return q!=='0'&&q!=='—'});
+    if(!rows.length) return;
+    h+='<h3>'+sec+'</h3><ul class="shop">';
+    rows.forEach(it=>{const id='s'+si+'-'+items.indexOf(it);const q=mode==='home'?it[1]:it[2];const on=!!checks[mode+id];
+      h+='<li class="'+(on?'done':'')+'"><input type="checkbox" id="'+id+'" data-id="'+id+'"'+(on?' checked':'')+'><label for="'+id+'">'+it[0]+(it[3]?'<span class="nt">'+it[3]+'</span>':'')+'</label><span class="q">'+q+'</span>'+
+      (si<SHOP.length?'<a href="'+shopUrl(it[0])+'" target="_blank" rel="noopener">Superstore</a>':'')+'</li>'});
+    h+='</ul>';
+  });
+  document.getElementById('shopList').innerHTML=h;
+  const all=document.querySelectorAll('#shopList input').length, done=document.querySelectorAll('#shopList input:checked').length;
+  document.getElementById('shopStatus').textContent=done+' of '+all+' in the cart';
+}
+document.getElementById('shopList').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;checks[mode+id]=e.target.checked;save();e.target.closest('li').classList.toggle('done',e.target.checked);
+  const all=document.querySelectorAll('#shopList input').length, done=document.querySelectorAll('#shopList input:checked').length;document.getElementById('shopStatus').textContent=done+' of '+all+' in the cart'});
+document.getElementById('modeHome').onclick=()=>{mode='home';save();renderShop()};
+document.getElementById('modeRoad').onclick=()=>{mode='road';save();renderShop()};
+document.getElementById('clearList').onclick=()=>{Object.keys(checks).forEach(k=>{if(k.startsWith(mode))delete checks[k]});save();renderShop()};
+document.getElementById('copyList').onclick=()=>{
+  let txt=(mode==='home'?'Groceries (home week)':'Groceries (road-trip week)')+'\n';
+  SHOP.forEach(([sec,items],si)=>{const rows=items.filter((it,ii)=>{const q=mode==='home'?it[1]:it[2];return q!=='0'&&q!=='—'&&!checks[mode+'s'+si+'-'+ii]});
+    if(rows.length){txt+='\n'+sec.toUpperCase()+'\n';rows.forEach(it=>txt+='- '+it[0]+': '+(mode==='home'?it[1]:it[2])+'\n')}});
+  const st=document.getElementById('shopStatus');
+  const fb=()=>{const ta=document.getElementById('copyFallback');ta.value=txt;ta.hidden=false;ta.focus();ta.select();st.textContent='Select and copy the text below'};
+  try{navigator.clipboard.writeText(txt).then(()=>{st.textContent='List copied'},fb)}catch(e){fb()}
+};
+
+/* ---------- tabs ---------- */
+const TABS=['today','season','basics','shopping','mom'];
+function show(t){TABS.forEach(x=>{document.getElementById('p-'+x).hidden=x!==t;document.getElementById('t-'+x).setAttribute('aria-selected',x===t)});
+  try{localStorage.setItem('fuelTab',t)}catch(e){}}
+document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b){show(b.dataset.tab)}});
+
+function renderAll(){renderWeek();renderDay();renderSeason()}
+sel=clampKey(todayKey);
+renderAll();renderTargets();renderMom();renderShop();
+let start='today';
+const h=(location.hash||'').slice(1);
+if(TABS.includes(h))start=h;else{try{const s=localStorage.getItem('fuelTab');if(TABS.includes(s))start=s}catch(e){}}
+show(start);
+})();
+</script>
+
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
