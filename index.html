@@ -23,7 +23,7 @@
   --green:#0f5b3a; --gold:#c9961a; --gold-soft:#f6ecd2;
   --food:#1f7a4d; --food-bg:#e3f2ea; --water:#1b66b3; --water-bg:#e2eefa;
   --sleep:#5b4bb0; --sleep-bg:#ece9f9; --train:#9a6b00; --train-bg:#f8eed3;
-  --game:#b3342b; --game-bg:#fbe5e2; --plan:#4f5d56; --plan-bg:#eaeeec;
+  --game:#b3342b; --game-bg:#fbe5e2; --plan:#4f5d56; --plan-bg:#eaeeec; --exam:#a23b82; --trip:#0f7c86;
   --head:#0f5b3a; --on-head:#ffffff; --on-accent:#ffffff;
   --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
   --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -33,13 +33,13 @@
   --green:#5fc796; --gold:#e3b649; --gold-soft:#2e2715;
   --food:#6fd3a0; --food-bg:#173426; --water:#7db5ef; --water-bg:#152a40;
   --sleep:#ada2f0; --sleep-bg:#25213f; --train:#e8be5a; --train-bg:#33290f;
-  --game:#f08a80; --game-bg:#3d1c19; --plan:#b4c2bb; --plan-bg:#202c26; --head:#123a28; --on-head:#eaf3ee; --on-accent:#0d1612; color-scheme:dark}}
+  --game:#f08a80; --game-bg:#3d1c19; --plan:#b4c2bb; --plan-bg:#202c26; --head:#123a28; --on-head:#eaf3ee; --on-accent:#0d1612; --exam:#e08cc6; --trip:#6fd0d8; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0d1612; --surface:#15211b; --ink:#e6eee9; --muted:#9db0a6; --line:#26362e;
   --green:#5fc796; --gold:#e3b649; --gold-soft:#2e2715;
   --food:#6fd3a0; --food-bg:#173426; --water:#7db5ef; --water-bg:#152a40;
   --sleep:#ada2f0; --sleep-bg:#25213f; --train:#e8be5a; --train-bg:#33290f;
-  --game:#f08a80; --game-bg:#3d1c19; --plan:#b4c2bb; --plan-bg:#202c26; --head:#123a28; --on-head:#eaf3ee; --on-accent:#0d1612; color-scheme:dark}
+  --game:#f08a80; --game-bg:#3d1c19; --plan:#b4c2bb; --plan-bg:#202c26; --head:#123a28; --on-head:#eaf3ee; --on-accent:#0d1612; --exam:#e08cc6; --trip:#6fd0d8; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
@@ -156,7 +156,7 @@ footer li{margin:3px 0}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="eyebrow">UR Cougars Hockey · Oct 19 to Dec 6, 2026</div>
+  <div class="eyebrow">UR Cougars Hockey · Oct 19, 2026 to Jan 17, 2027</div>
   <h1>Cougars fuel plan</h1>
   <p class="sub">Food, water and sleep for every day of the season.</p>
 </div></header>
@@ -319,6 +319,7 @@ footer li{margin:3px 0}
     <div class="seg" role="group" aria-label="Week type">
       <button id="modeHome" aria-pressed="true">Home week</button>
       <button id="modeRoad" aria-pressed="false">Road-trip week</button>
+      <button id="modeFin" aria-pressed="false">Finals week</button>
     </div>
     <button class="btn" id="copyList">Copy list</button>
     <button class="btn" id="clearList">Uncheck all</button>
@@ -543,6 +544,147 @@ const T={
 };
 // road game without morning ice
 T.roadgameNI=Object.assign({},T.roadgame,{rows:T.roadgame.rows.filter(r=>!(r[0]===M(10)&&r[1]==='train')&&!(r[0]===M(10,50)))});
+Object.assign(T,{
+ finalsprac:{name:'Finals practice day',short:'Finals',col:'--food',wake:M(8),early:M(21,30),
+  stats:['~3,700','~195 g','4–5 L'],carbs:'~500 g',
+  rows:[...wake(M(8)),
+   [M(8,30),'food','Breakfast','Greek yogurt parfait: 175 g high-protein yogurt, ¾ cup granola, 1 banana. Plus 2 hard-boiled eggs.','Swap: overnight oats jar.'],
+   [M(9,15),'plan','Study block','Work in 50-minute blocks with 10-minute breaks. Drink some water every break.'],
+   [M(9,15),'water','Fill your 1 L bottle','Finish it by lunch.'],
+   [M(11),'food','Mid-morning snack','2 slices whole-grain toast with 2 tbsp peanut butter and a banana.'],
+   [M(13),'food','Lunch','Chicken burrito bowl, or turkey pasta with a side salad.'],
+   [M(13),'water','500 mL with lunch',''],
+   [M(14,15),'water','Pee check','Pale like lemonade is good. Dark? Drink 300 to 450 mL now.'],
+   [M(15,15),'food','Pre-practice snack','1 whole-grain bagel with jam and 1 banana.','Swap: 4 dates and 250 mL milk.'],
+   [M(15,15),'water','500 mL water','Leave for the rink with a full bottle.'],
+   [M(16,15),'train','Practice 4:15 to 5:15','Drink 500 to 750 mL. Sports drink only on a hard skate.'],
+   [M(17,20),'food','Right after: 500 mL chocolate milk',''],
+   [M(18),'food','Supper (Mom)','Training-day plate: protein, 1½ cups starch, 2 cups vegetables, glass of milk.'],
+   [M(18),'water','500 mL with supper',''],
+   [M(19),'plan','Evening study','Wrap up by 10 p.m. Sleep helps you remember what you studied.'],
+   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and ½ cup berries.','Swap: 1¼ cups cottage cheese with berries.')]},
+ finalsnight:{name:'Practice + evening final',short:'Final',col:'--exam',wake:M(8),early:M(23),
+  stats:['~3,700','~195 g','4–5 L'],carbs:'~500 g',
+  rows:[...wake(M(8)),
+   [M(8,30),'food','Breakfast','2 eggs and ½ cup egg whites scrambled, 2 slices whole-grain toast with jam, 250 mL orange juice.'],
+   [M(9,15),'plan','Review','Last pass on your Sociology notes. 50-minute blocks, water at every break.'],
+   [M(9,15),'water','Fill your 1 L bottle','Finish it by lunch.'],
+   [M(11),'food','Mid-morning snack','2 slices whole-grain toast with 2 tbsp peanut butter and a banana.'],
+   [M(12,45),'food','Lunch','Turkey pasta with a side salad.'],
+   [M(12,45),'water','500 mL with lunch',''],
+   [M(13,45),'sleep','Nap 20 minutes (optional)','Helps you stay sharp through a 3-hour evening exam. Set an alarm.'],
+   [M(15,15),'food','Pre-practice snack','1 whole-grain bagel with jam and 1 banana.'],
+   [M(15,15),'water','500 mL water',''],
+   [M(16,15),'train','Practice 4:15 to 5:15','Drink 500 to 750 mL.'],
+   [M(17,20),'food','Right after: 500 mL chocolate milk',''],
+   [M(17,45),'food','Early supper','Mom\'s training-day plate at 5:45. Normal food, nothing greasy or new.'],
+   [M(17,45),'water','500 mL with supper','Then refill your bottle for the exam.'],
+   [M(18,30),'plan','Head to campus','Water bottle, a granola bar, pens and student ID. Check whether snacks are allowed in the exam room.'],
+   [M(19),'plan','Sociology 100 final, 7:00 to 10:00','Sip water. If snacks are allowed, eat the granola bar around 8:30.'],
+   [M(22,20),'food','Home: protein shake','1 scoop whey in 300 mL milk.']]},
+ study:{name:'Study day',short:'Study',col:'--exam',wake:M(8),early:M(21,30),
+  stats:['~3,200','~185 g','3–3.5 L'],carbs:'~380 g',
+  rows:[...wake(M(8)),
+   [M(8,30),'food','Breakfast','2 eggs and ½ cup egg whites scrambled, 2 slices whole-grain toast, 250 mL orange juice.','Swap: overnight oats jar.'],
+   [M(9,15),'plan','Study block','50 minutes on, 10 minutes off. Phone in another room.'],
+   [M(9,15),'water','Fill your 1 L bottle','Drink some at every break.'],
+   [M(11),'food','Snack','1 apple and a small handful of unsalted almonds.'],
+   [M(12,30),'food','Lunch','Chicken burrito bowl, or turkey pasta with a side salad.'],
+   [M(12,30),'water','500 mL with lunch',''],
+   [M(13,30),'plan','Get outside','20 to 30 minute walk before the afternoon block.'],
+   [M(15,30),'food','Snack','175 g Greek yogurt with ½ cup granola, or toast with peanut butter.'],
+   [M(18),'food','Supper (Mom)','Rest-day plate: protein, about 1 cup starch, half the plate vegetables.'],
+   [M(18),'water','500 mL with supper',''],
+   [M(19),'plan','Evening study','Wrap up by 10 p.m. Sleep helps you remember what you studied.'],
+   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and berries.')]},
+ examam:{name:'Exam day (morning)',short:'Exam',col:'--exam',wake:M(7),early:M(21,30),
+  stats:['~3,200','~185 g','3–3.5 L'],carbs:'~380 g',
+  rows:[...wake(M(7),'Normal wake-up after a normal night. No all-nighter.'),
+   [M(7,15),'food','Breakfast','Overnight oats jar and 2 hard-boiled eggs. Food you know, nothing new.'],
+   [M(7,15),'water','250 to 500 mL','Enough to start the day, not so much you need to leave the exam.'],
+   [M(8,15),'plan','Leave for the exam','Water bottle, pens, calculator, student ID.'],
+   [M(8,40),'food','Banana before you go in',''],
+   [M(9),'plan','Business 100 final, 9:00 to 11:00','Sip water.'],
+   [M(11,30),'food','Lunch','Chicken burrito bowl.'],
+   [M(11,30),'water','Fill your 1 L bottle',''],
+   [M(13),'plan','Reset','Walk, stretch or nap 20 to 30 minutes. Then start Sociology review.'],
+   [M(15,30),'food','Snack','Apple with 2 tbsp peanut butter, plus 175 g Greek yogurt.'],
+   [M(18),'food','Supper (Mom)','Rest-day plate.'],
+   [M(18),'water','500 mL with supper',''],
+   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and berries.')]},
+ exampm:{name:'Exam day (afternoon)',short:'Exam',col:'--exam',wake:M(8,30),early:M(21,30),
+  stats:['~3,200','~185 g','3–3.5 L'],carbs:'~380 g',
+  rows:[...wake(M(8,30)),
+   [M(9),'food','Breakfast','2 eggs and ½ cup egg whites, 2 slices whole-grain toast, 250 mL orange juice.'],
+   [M(9,30),'plan','Light review','Skim your notes. No new material today.'],
+   [M(9,30),'water','Fill your 1 L bottle',''],
+   [M(11),'food','Snack','175 g Greek yogurt with ½ cup granola.'],
+   [M(12),'food','Lunch','Turkey pasta or a chicken wrap. A normal size, so you are not sleepy at 3 p.m.'],
+   [M(12),'water','500 mL with lunch',''],
+   [M(13,15),'plan','Leave for the exam','Water bottle, pens, student ID.'],
+   [M(13,40),'food','Banana before you go in',''],
+   [M(14),'plan','English 100 final, 2:00 to 5:00','Sip water.'],
+   [M(17,15),'food','Snack after','Chocolate milk or a piece of fruit. Finals are done.'],
+   [M(18),'food','Supper (Mom)','Rest-day plate.'],
+   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and berries.')]},
+ break:{name:'Holiday break',short:'Break',col:'--muted',wake:M(8,30),early:M(21,30),
+  stats:['~3,100','~185 g','3–3.5 L'],carbs:'~335 g',
+  rows:[...wake(M(8,30),'Keep it within about an hour of your school-day wake-up.'),
+   [M(9,30),'food','Breakfast','3 eggs and ½ cup egg whites with spinach and mushrooms, 2 slices toast, ½ avocado, an orange.'],
+   [M(10,30),'plan','Stay active','Do the team\'s off-ice program if you have one, or get a workout in most days.'],
+   [M(10,30),'water','Fill your 1 L bottle','Break days still need 3 to 3.5 L.'],
+   [M(13),'food','Lunch','Lentil-quinoa salad and a whole-grain pita, or leftovers with a protein.'],
+   [M(15,30),'food','Snack','Apple with 2 tbsp peanut butter, plus Greek yogurt with granola.'],
+   [M(18),'food','Supper','Rest-day plate. Holiday meals are fine: fill up on protein and vegetables first.'],
+   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and berries.')]},
+ trip:{name:'Florida trip',short:'Trip',col:'--trip',wake:M(8),early:M(22,30),
+  stats:['~3,200','~180 g','4–5 L'],carbs:'~380 g',
+  rows:[...wake(M(8),'Local time.'),
+   [M(8,30),'food','Breakfast buffet','Omelette or eggs, oatmeal or whole-grain toast, fruit, yogurt. Go easy on pastries and bacon.'],
+   [M(9),'water','Carry a full bottle','Sun, heat and salty food dry you out. Aim for 4 to 5 L.'],
+   [M(10),'plan','Move','Ship gym, swim or a long walk. 30 minutes most days keeps your legs ready for January.'],
+   [M(12,30),'food','Lunch','Build a plate: grilled protein, rice or potatoes, salad or vegetables.'],
+   [M(15),'water','Pee check','Dark? Drink 500 mL now.'],
+   [M(15,30),'food','Snack','Fruit and yogurt, or half a sandwich.'],
+   [M(18,30),'food','Supper','Protein main, a starch side and vegetables. Dessert some nights, not every night.'],
+   ...BEDSNACK('Glass of milk or a yogurt if you are hungry.')]},
+ disney:{name:'Disney day',short:'Disney',col:'--trip',wake:M(6,15),early:M(24,30),
+  stats:['~3,300','~170 g','4–5 L'],carbs:'~420 g',
+  rows:[...wake(M(6,15),'Off the ship at 7:30. Local time.'),
+   [M(6,30),'food','Breakfast on the ship','Eggs, oatmeal or toast, and fruit. Eat a real breakfast, since lunch may be late.'],
+   [M(7),'plan','Pack your park bag','Refillable bottle, 2 granola bars, a piece of fruit, sunscreen.'],
+   [M(11),'water','Refill at every fountain','You are on your feet all day. Drink about 500 mL every hour or two.'],
+   [M(12,30),'food','Lunch','Grilled chicken, a rice bowl or a wrap. Skip the fries-only meal.'],
+   [M(15,30),'food','Snack','Granola bar or fruit. One park treat is fine.'],
+   [M(18,30),'food','Supper','Protein, starch and vegetables. Milk or water instead of pop.'],
+   [M(18,30),'water','500 mL with supper','']]}
+});
+T.cubsprac={name:'Cougar Cubs + practice',short:'Cubs+P',col:'--water',wake:M(8,30),early:M(21,30),
+  stats:['~3,900','~200 g','5–5.5 L'],carbs:'~560 g',
+  rows:[...wake(M(8,30)),
+   [M(9),'food','Light breakfast','1 bagel with peanut butter, 1 banana, 250 mL milk.'],
+   [M(10,30),'train','Cougar Cubs 10:30 to 12:15','Bring a full 1 L bottle. Drink 500 to 750 mL.'],
+   [M(12,30),'food','Lunch','Chicken burrito bowl with 1½ cups rice.'],
+   [M(12,30),'water','500 mL with lunch',''],
+   ...PRE_PRACTICE('1 whole-grain bagel with jam and 1 banana.'),
+   ...ICE_PRACTICE,...SUPPER,
+   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and berries.')]};
+T.travelJ=Object.assign({},T.travel,{rows:T.travel.rows.map(r=>
+  r[0]===M(10)&&r[1]==='train'?[M(9,30),'train','Skate 9:30 to 10:00','Sip water.']:
+  r[0]===M(10,40)?[M(10,5),'food','Right after: 500 mL chocolate milk and a banana','']:
+  r[0]===M(11)&&r[1]==='plan'?[M(10,30),'plan','Leave for Calgary at 10:30','Pack: 2 chicken wraps, 2 bagels, 2 pieces of fruit, unsalted trail mix, granola bars, peanut butter packs, sports drink powder, full 1 L bottle.']:r)});
+T.roadgame5={name:'Road game (5 p.m.)',short:'Road 5pm',col:'--gold',wake:M(8),early:M(23,30),game:true,
+  stats:['~3,850','~185 g','5–6 L'],carbs:'~610 g',
+  rows:[...wake(M(8)),
+   [M(8,30),'food','Big breakfast','Team or hotel breakfast: eggs, oatmeal, toast, fruit, yogurt, juice.'],
+   [M(9,30),'water','Fill your 1 L bottle',''],
+   [M(11),'food','Snack','Yogurt and fruit, or a bagel with peanut butter.'],
+   [M(13,30),'food','Pre-game meal','2 cups rice or pasta, 100 g chicken, cooked vegetables, a banana, juice.'],
+   [M(13,30),'water','500 to 600 mL',''],
+   [M(14,15),'sleep','Nap 20 to 30 minutes','Set an alarm.'],
+   ...GAMEBLOCK(M(17),'Game 5:00'),
+   [M(20,30),'food','Recovery supper','Team meal: protein, starch, vegetables, milk.'],
+   [M(21,15),'plan','Travel home','Refill your bottle. Snack on a sandwich, yogurt or fruit. About 500 mL every 2 hours.']]};
 
 /* ---------- calendar (from the Cougars Oct 12 to Dec 6 calendar) ---------- */
 const CAL={
@@ -594,10 +736,49 @@ const CAL={
 '2026-12-03':['practice',['Practice 4:00 to 5:45']],
 '2026-12-04':['homegame',['Morning ice 10:00','vs Huskies 7:00 p.m., Co-operators Centre']],
 '2026-12-05':['daytrip',['Bus loads 12:30','@ Huskies 7:00 p.m., Merlis Belsher Place, Saskatoon']],
-'2026-12-06':['cubs',['Cougar Cubs 10:30 to 12:15']]
+'2026-12-06':['cubs',['Cougar Cubs 10:30 to 12:15']],
+'2026-12-07':['finalsprac',['Practice 4:15 to 5:15 (finals schedule)']],
+'2026-12-08':['finalsprac',['Practice 4:15 to 5:15']],
+'2026-12-09':['finalsprac',['Practice 4:15 to 5:15','Open training 7–9, 12–2, 5–7 (optional)']],
+'2026-12-10':['finalsprac',['Practice 4:15 to 5:15']],
+'2026-12-11':['study',['No ice','Business 100 final tomorrow at 9:00']],
+'2026-12-12':['examam',['Business 100 final 9:00 to 11:00 a.m.']],
+'2026-12-13':['cubs',['Cougar Cubs 10:30 to 12:15','Sociology 100 final Tuesday at 7:00 p.m.']],
+'2026-12-14':['finalsprac',['Practice 4:15 to 5:15','Open training 7–9, 12–2, 5–7 (optional)']],
+'2026-12-15':['finalsnight',['Practice 4:15 to 5:15','Sociology 100 final 7:00 to 10:00 p.m.']],
+'2026-12-16':['finalsprac',['Practice 4:15 to 5:15','Open training 7–9, 12–2, 5–7 (optional)']],
+'2026-12-17':['finalsprac',['Last practice of 2026, 4:15 to 5:15']],
+'2026-12-18':['study',['No ice','English 100 final tomorrow at 2:00']],
+'2026-12-19':['exampm',['English 100 final 2:00 to 5:00 p.m.','Last final']],
+'2026-12-20':['break',['Holiday break']],
+'2026-12-21':['break',['Holiday break','Open training 7–9, 12–2, 5–7 (optional)']],
+'2026-12-22':['trip',['Cruise leaves Florida (dates to confirm)']],
+'2026-12-23':['trip',['Cruise']],'2026-12-24':['trip',['Cruise']],'2026-12-25':['trip',['Cruise','Christmas Day']],
+'2026-12-26':['trip',['Cruise']],'2026-12-27':['trip',['Cruise']],'2026-12-28':['trip',['Cruise']],
+'2026-12-29':['trip',['Cruise']],'2026-12-30':['trip',['Cruise']],
+'2026-12-31':['disney',['Off the ship 7:30 a.m.','Walt Disney World']],
+'2027-01-01':['break',['New Year\'s Day','Travel home (to confirm)']],
+'2027-01-02':['practice',['Return to practice 4:00 to 5:45 (C6)']],
+'2027-01-03':['cubsprac',['Cougar Cubs 10:30 to 12:15','Practice 4:00 to 5:45 (C1)']],
+'2027-01-04':['lift',['Team training 7:00 to 8:00','Practice 4:00 to 5:45 (C1)']],
+'2027-01-05':['practice',['Practice 4:00 to 5:45 (C1)']],
+'2027-01-06':['lift',['Team training 7:00 to 8:00','Classes start','Practice 4:00 to 5:45 (C1)']],
+'2027-01-07':['travelJ',['Skate 9:30 to 10:00','Leave for MRU (Calgary) 10:30']],
+'2027-01-08':['roadgameNI',['@ MRU 7:00 p.m.']],
+'2027-01-09':['roadgame5',['@ MRU 5:00 p.m.']],
+'2027-01-10':['off',['Day off']],
+'2027-01-11':['practice',['Practice 4:00 to 5:45 (C6)','No team training']],
+'2027-01-12':['practice',['Practice 4:00 to 5:45 (C6)']],
+'2027-01-13':['lift',['Team training 7:00 to 8:00','Practice 4:00 to 5:45 (C6)']],
+'2027-01-14':['practice',['Practice 4:00 to 5:45 (C6)']],
+'2027-01-15':['homegame',['Morning ice 10:00','vs Manitoba 7:00 p.m., Co-operators Centre']],
+'2027-01-16':['homegame5',['vs Manitoba 5:00 p.m., Co-operators Centre']],
+'2027-01-17':['cubs',['Cougar Cubs 10:30 to 12:15']]
 };
 const TZ={'2026-11-12':'Langley is 2 hours behind Regina. Eat and sleep on local time.','2026-11-13':'Times are Langley (Pacific) time, 2 hours behind Regina.','2026-11-14':'Times are Langley (Pacific) time, 2 hours behind Regina.','2026-11-26':'Edmonton is 1 hour behind Regina. Eat and sleep on local time.','2026-11-27':'Times are Edmonton time, 1 hour behind Regina.','2026-11-28':'Times are Edmonton time, 1 hour behind Regina.'};
-const START='2026-10-19', END='2026-12-06';
+for(let d=22;d<=31;d++)TZ['2026-12-'+d]='Florida and the Bahamas are 1 hour ahead of Regina. Times are local.';
+for(const d of ['07','08','09'])TZ['2027-01-'+d]='Calgary is 1 hour behind Regina. Times are local.';
+const START='2026-10-19', END='2027-01-17';
 
 /* ---------- date helpers ---------- */
 const pad=n=>String(n).padStart(2,'0');
@@ -655,6 +836,7 @@ function renderDay(){
   if(k>START&&prev.sleep<M(8)) c.push('<b>Short night ('+hm(prev.sleep)+').</b> Take a 20 to 30 minute nap between 1 and 4 p.m. if your schedule allows.');
   if(!t.game&&isGame(addDays(k,1))) c.push('<b>Game tomorrow.</b> Add 1 extra cup of rice or pasta at lunch and a slice of toast with honey before bed. Keep the water going all day.');
   if(TZ[k]) c.push('<b>Time zone.</b> '+TZ[k]);
+  if(['examam','exampm','finalsnight'].includes(ty)) c.push('<b>Exam day.</b> Eat food you know, sip water, and skip energy drinks.');
   if(CAL[k]&&CAL[k][1][0]==='Bye weekend') c.push('<b>Bye weekend.</b> Catch up on sleep, keep protein high, and get ahead on food prep.');
   if(s.sleep<M(8)) c.push('<b>Tonight is short</b> ('+hm(s.sleep)+' before a '+fmt(s.nextWake)+' wake-up). Get to bed as fast as you can and plan a nap tomorrow.');
   document.getElementById('dCallouts').innerHTML=c.map(x=>'<div class="callout">'+x+'</div>').join('');
@@ -676,7 +858,7 @@ document.getElementById('prevWk').onclick=()=>{sel=clampKey(addDays(weekStart(se
 document.getElementById('nextWk').onclick=()=>{let n=addDays(weekStart(sel),7);sel=clampKey(n);renderAll()};
 
 /* ---------- season grid ---------- */
-const LEG=[['lift','Lift + practice'],['practice','Practice'],['tuesday','Practice + night class'],['homegame','Home game'],['daytrip','Road game'],['travel','Travel day'],['cubs','Cougar Cubs'],['off','Off']];
+const LEG=[['lift','Lift + practice'],['practice','Practice'],['tuesday','Practice + night class'],['homegame','Home game'],['daytrip','Road game'],['travel','Travel day'],['cubs','Cougar Cubs'],['study','Study or exam'],['trip','Florida trip'],['off','Off or break']];
 function renderSeason(){
   document.getElementById('legend').innerHTML=LEG.map(([t,l])=>'<span><i style="background:var('+T[t].col+')"></i>'+l+'</span>').join('');
   const g=document.getElementById('seasonGrid');
@@ -690,19 +872,21 @@ function renderSeason(){
 
 /* ---------- targets table ---------- */
 function renderTargets(){
-  const list=[['lift','Lift + practice (most Mon and Wed)'],['practice','Practice only (Thu, some Mon)'],['tuesday','Practice + night class (Tue)'],['travel','Travel day (Thu before road trips)'],['homegame','Game day (7 p.m.)'],['homegame5','Game day (3 or 5 p.m.)'],['cubs','Cougar Cubs Sunday'],['off','Off day']];
+  const list=[['lift','Lift + practice (most Mon and Wed)'],['practice','Practice only (Thu, some Mon)'],['tuesday','Practice + night class (Tue)'],['travel','Travel day (Thu before road trips)'],['homegame','Game day (7 p.m.)'],['homegame5','Game day (3 or 5 p.m.)'],['cubs','Cougar Cubs Sunday'],['finalsprac','Finals practice (Dec 7 to 17)'],['study','Study or exam day'],['trip','Florida trip'],['off','Off or break day']];
   document.getElementById('targetsBody').innerHTML=list.map(([t,l])=>'<tr><td>'+l+'</td><td>'+T[t].stats[0]+'</td><td>'+T[t].stats[1]+'</td><td>'+T[t].carbs+'</td><td>'+T[t].stats[2]+'</td></tr>').join('');
 }
 
 /* ---------- mom table ---------- */
 function renderMom(){
   const r=[
-   ['Every Tuesday','Pack supper in a microwave container by 3:15 p.m. He eats it on campus between practice (ends 5:45) and his 7:00 night class.'],
-   ['Home Fridays: Oct 23, Nov 6, Nov 20, Dec 4','Pre-game meal at 3:30 p.m.: pasta or rice, lean chicken, low-sodium tomato sauce, bread, juice. Then save a smaller plate for about 10:30 p.m. after the game.'],
-   ['Bus Saturdays: Oct 24, Nov 7, Dec 5','Bus leaves at 12:30 p.m. Pack a pre-game meal container (pasta or rice bowl with chicken) and a chicken wrap for the ride home. He gets back around 1:30 a.m., so no supper at home.'],
-   ['Sat Nov 21 (5 p.m. home game)','Supper around 8:30 p.m. after the game.'],
-   ['Road trips: Nov 12 to 14 (Langley) and Nov 26 to 28 (Edmonton)','No suppers at home Thursday to Saturday. Leftover chicken and rice for his travel wraps is a big help on the Wednesday.'],
-   ['Bye weekend: Oct 30 and 31','Normal suppers. Rest-day plate is fine.'],
+   ['Finals practice days: Dec 7 to 10, 14, 16, 17','Practice ends at 5:15, so supper around 6:00 works. Training-day plate.'],
+   ['Tue Dec 15 (Sociology final 7 to 10 p.m.)','Supper at 5:45 sharp so he can eat before the exam. Normal plate, nothing greasy or new.'],
+   ['Study and exam days: Dec 11, 12, 13, 18, 19','Rest-day plate. Usual time works.'],
+   ['Holiday break','Rest-day plate on home days. No suppers at home during the Florida trip.'],
+   ['Practice returns Jan 2','Practice 4:00 to 5:45 most days from Jan 2, so supper around 6:30 and the training-day plate again.'],
+   ['MRU road trip: Jan 7 to 9','No suppers at home Thursday to Saturday. Leftover chicken and rice on Wednesday Jan 6 makes his travel wraps.'],
+   ['Home games: Fri Jan 15 (7 p.m.) and Sat Jan 16 (5 p.m.)','Friday: pre-game meal at 3:30 (pasta or rice, lean chicken, low-sodium tomato sauce, bread, juice) and a smaller plate saved for about 10:30 p.m. Saturday: supper around 8:30 after the game.'],
+   ['Tuesdays next term','If he has a night class again, pack supper in a microwave container by 3:15 p.m.'],
    ['Sundays','Rest-day plate. Usual time works.']];
   document.getElementById('momTable').innerHTML=r.map(([a,b])=>'<tr><td><b>'+a+'</b></td><td>'+b+'</td></tr>').join('');
 }
@@ -778,22 +962,26 @@ const SHOP=[
   ['Low-sodium broth','1 carton','—','']]]
 ];
 let mode='home', checks={};
+const FIN={'Bananas':'10','Oranges or clementines':'6','Whole-grain bagels':'6 (1 bag)','Rice cakes':'0','1% chocolate milk':'2 L','High-protein yogurt cups':'2','Lower-sodium granola bars':'1 box','Whole-grain frozen waffles':'0','Sports drink powder or bottles':'About 2 L worth'};
+const qOf=it=>mode==='home'?it[1]:mode==='road'?it[2]:(FIN[it[0]]!==undefined?FIN[it[0]]:it[1]);
 try{checks=JSON.parse(localStorage.getItem('fuelChecks')||'{}')}catch(e){checks={}}
-try{const m=localStorage.getItem('fuelMode');if(m==='road'||m==='home')mode=m}catch(e){}
+try{const m=localStorage.getItem('fuelMode');if(m==='road'||m==='home'||m==='finals')mode=m}catch(e){}
 const save=()=>{try{localStorage.setItem('fuelChecks',JSON.stringify(checks));localStorage.setItem('fuelMode',mode)}catch(e){}};
 const shopUrl=n=>'https://www.realcanadiansuperstore.ca/en/search?search-bar='+encodeURIComponent(n.replace(/\(.*?\)/g,'').replace(/, NSF.*$/,'').replace(/ or .*$/,'').trim());
 function renderShop(){
   document.getElementById('modeHome').setAttribute('aria-pressed',mode==='home');
   document.getElementById('modeRoad').setAttribute('aria-pressed',mode==='road');
-  document.getElementById('weekHint').textContent=mode==='home'
-   ?'Home weeks: Oct 19, Oct 26, Nov 2, Nov 16 and Nov 30. One road Saturday by bus in most of them.'
-   :'Road-trip weeks: Nov 9 (Langley) and Nov 23 (Edmonton). Away Thursday to Saturday, so fewer meals at home.';
+  document.getElementById('modeFin').setAttribute('aria-pressed',mode==='finals');
+  document.getElementById('weekHint').textContent={
+   home:'Home weeks: practice Monday to Thursday plus games. Use this for January.',
+   road:'Road-trip weeks: away Thursday to Saturday, so fewer meals at home.',
+   finals:'Finals weeks: Dec 7 and Dec 14. Practice Monday to Thursday, no lifts or games. Skip the list while you are in Florida.'}[mode];
   let h='';
   SHOP.forEach(([sec,items],si)=>{
-    const rows=items.filter(it=>{const q=mode==='home'?it[1]:it[2];return q!=='0'&&q!=='—'});
+    const rows=items.filter(it=>{const q=qOf(it);return q!=='0'&&q!=='—'});
     if(!rows.length) return;
     h+='<h3>'+sec+'</h3><ul class="shop">';
-    rows.forEach(it=>{const id='s'+si+'-'+items.indexOf(it);const q=mode==='home'?it[1]:it[2];const on=!!checks[mode+id];
+    rows.forEach(it=>{const id='s'+si+'-'+items.indexOf(it);const q=qOf(it);const on=!!checks[mode+id];
       h+='<li class="'+(on?'done':'')+'"><input type="checkbox" id="'+id+'" data-id="'+id+'"'+(on?' checked':'')+'><label for="'+id+'">'+it[0]+(it[3]?'<span class="nt">'+it[3]+'</span>':'')+'</label><span class="q">'+q+'</span>'+
       (si<SHOP.length?'<a href="'+shopUrl(it[0])+'" target="_blank" rel="noopener">Superstore</a>':'')+'</li>'});
     h+='</ul>';
@@ -806,11 +994,12 @@ document.getElementById('shopList').addEventListener('change',e=>{const id=e.tar
   const all=document.querySelectorAll('#shopList input').length, done=document.querySelectorAll('#shopList input:checked').length;document.getElementById('shopStatus').textContent=done+' of '+all+' in the cart'});
 document.getElementById('modeHome').onclick=()=>{mode='home';save();renderShop()};
 document.getElementById('modeRoad').onclick=()=>{mode='road';save();renderShop()};
+document.getElementById('modeFin').onclick=()=>{mode='finals';save();renderShop()};
 document.getElementById('clearList').onclick=()=>{Object.keys(checks).forEach(k=>{if(k.startsWith(mode))delete checks[k]});save();renderShop()};
 document.getElementById('copyList').onclick=()=>{
-  let txt=(mode==='home'?'Groceries (home week)':'Groceries (road-trip week)')+'\n';
-  SHOP.forEach(([sec,items],si)=>{const rows=items.filter((it,ii)=>{const q=mode==='home'?it[1]:it[2];return q!=='0'&&q!=='—'&&!checks[mode+'s'+si+'-'+ii]});
-    if(rows.length){txt+='\n'+sec.toUpperCase()+'\n';rows.forEach(it=>txt+='- '+it[0]+': '+(mode==='home'?it[1]:it[2])+'\n')}});
+  let txt='Groceries ('+({home:'home week',road:'road-trip week',finals:'finals week'}[mode])+')\n';
+  SHOP.forEach(([sec,items],si)=>{const rows=items.filter((it,ii)=>{const q=qOf(it);return q!=='0'&&q!=='—'&&!checks[mode+'s'+si+'-'+ii]});
+    if(rows.length){txt+='\n'+sec.toUpperCase()+'\n';rows.forEach(it=>txt+='- '+it[0]+': '+qOf(it)+'\n')}});
   const st=document.getElementById('shopStatus');
   const fb=()=>{const ta=document.getElementById('copyFallback');ta.value=txt;ta.hidden=false;ta.focus();ta.select();st.textContent='Select and copy the text below'};
   try{navigator.clipboard.writeText(txt).then(()=>{st.textContent='List copied'},fb)}catch(e){fb()}
