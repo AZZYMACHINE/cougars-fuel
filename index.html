@@ -51,6 +51,7 @@ header.top .wrap{padding-block:calc(20px + env(safe-area-inset-top,0px)) 14px}
 .eyebrow{font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.8}
 h1{font:700 34px/1.05 var(--display);margin:6px 0 4px;letter-spacing:.01em;text-wrap:balance}
 .sub{margin:0;opacity:.85;font-size:14px}
+.loglink{display:inline-block;margin-top:10px;padding:8px 14px;border-radius:999px;background:var(--gold);color:#14251d;font-weight:600;font-size:14px;text-decoration:none}
 nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
 nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:0;scrollbar-width:none}
 nav.tabs button{flex:0 0 auto;border:0;background:none;color:var(--muted);font:600 15px var(--display);letter-spacing:.05em;text-transform:uppercase;padding:13px 8px 11px;border-bottom:3px solid transparent;cursor:pointer}
@@ -81,11 +82,14 @@ a{color:var(--green)}
 .dayhead h2{margin:2px 0 6px;font-size:30px}
 .events{display:flex;flex-wrap:wrap;gap:6px}
 .ev{font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0 4px}
+.stat .t{font-size:11px;color:var(--muted)}
+.mac{font:500 12.5px var(--body);color:var(--food);margin-top:3px;font-variant-numeric:tabular-nums}
+.sleepline{font-size:13.5px;color:var(--muted);margin:0 0 8px}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
 .stat .k{font:600 11px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .stat .v{font:700 20px/1.15 var(--display);font-variant-numeric:tabular-nums}
-@media (max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .callout{border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px;background:var(--gold-soft);border:1px solid var(--gold)}
 .callout b{font-weight:600}
 
@@ -123,6 +127,7 @@ ol.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;heigh
 .tblwrap{overflow-x:auto;margin:8px 0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+#targetsBody td:not(:first-child){white-space:nowrap}
 th{font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 tr:last-child td{border-bottom:0}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
@@ -156,14 +161,17 @@ footer li{margin:3px 0}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="eyebrow">UR Cougars Hockey · Oct 19, 2026 to Jan 17, 2027</div>
+  <div class="eyebrow">UR Cougars Hockey · Dec 7, 2026 to Jan 17, 2027</div>
   <h1>Cougars fuel plan</h1>
-  <p class="sub">Food, water and sleep for every day of the season.</p>
+  <p class="sub">Food, water, sleep and training for every day of the season.</p>
+  <a class="loglink" href="https://claude.ai/artifact/6WkVdWE97bDwze1KkzYQVL" target="_blank" rel="noopener">Open training log</a>
 </div></header>
 
 <nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
   <button role="tab" id="t-today" data-tab="today" aria-selected="true">Day plan</button>
   <button role="tab" id="t-season" data-tab="season" aria-selected="false">Season</button>
+  <button role="tab" id="t-workouts" data-tab="workouts" aria-selected="false">Workouts</button>
+  <button role="tab" id="t-prep" data-tab="prep" aria-selected="false">Prep</button>
   <button role="tab" id="t-basics" data-tab="basics" aria-selected="false">Rules</button>
   <button role="tab" id="t-shopping" data-tab="shopping" aria-selected="false">Shopping</button>
   <button role="tab" id="t-mom" data-tab="mom" aria-selected="false">For Mom</button>
@@ -185,6 +193,7 @@ footer li{margin:3px 0}
     <div class="events" id="dEvents"></div>
   </div>
   <div class="stats" id="dStats"></div>
+  <p class="sleepline" id="dSleep"></p>
   <div id="dCallouts"></div>
   <div class="filters" id="filters" aria-label="Show">
     <button data-f="all" aria-pressed="true">Everything</button>
@@ -206,9 +215,9 @@ footer li{margin:3px 0}
 <!-- BASICS -->
 <section class="panel" id="p-basics" hidden>
   <h2>Daily targets by day type</h2>
-  <p>These are starting numbers. Your weight trend decides if they move (see Tracking below).</p>
+  <p>Set for losing fat while keeping muscle: a small deficit on practice and rest days, none on game days. Your weight trend decides if they move (see Tracking below).</p>
   <div class="tblwrap"><table>
-    <thead><tr><th>Day type</th><th>Calories</th><th>Protein</th><th>Carbs</th><th>Water</th></tr></thead>
+    <thead><tr><th>Day type</th><th>Target</th><th>Plan</th><th>Protein</th><th>Carbs</th><th>Fat</th><th>Fibre</th><th>Water</th></tr></thead>
     <tbody id="targetsBody"></tbody>
   </table></div>
 
@@ -249,10 +258,22 @@ footer li{margin:3px 0}
     <ul class="rules">
       <li>Base your everyday food on fruit, vegetables, milk and yogurt, whole grains, beans and lean meat.</li>
       <li>Limit the salty stuff: deli meat, jerky, hot dogs, canned soup, instant noodles, frozen pizza, fast food, soy sauce, salty snacks.</li>
-      <li>Eat potassium foods most meals: potatoes, sweet potatoes, bananas, oranges, beans, lentils, yogurt, milk, spinach, salmon, avocado.</li>
+      <li>Eat potassium foods most meals: potatoes, sweet potatoes, bananas, oranges, beans, yogurt, milk, salmon, avocado, broccoli.</li>
       <li>Put the salt where the sweat is. Sports drinks during and after ice replace what you sweat out. Don't drink them at the desk.</li>
       <li>Don't cut salt to near zero on heavy sweat days. Check with your doctor before big changes.</li>
       <li>Skip energy drinks, stimulant pre-workouts and black licorice. No caffeine after noon. If you use caffeine before a game, keep it to 100 to 200 mg.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Gut comfort</h3>
+    <ul class="rules">
+      <li>Finish your last food about 2 hours before lights out, and wait 2 to 3 hours after a big meal before lying down.</li>
+      <li>Keep late meals after night games small and plain.</li>
+      <li>Fibre is shown on every meal. Aim for 35 to 45 g a day and raise it slowly. Big jumps cause gas and bloating.</li>
+      <li>Eat slowly, and go easy on fizzy drinks and very greasy or spicy food.</li>
+      <li>Test one change at a time for 2 weeks, like lactose-free milk, and log how you feel each day.</li>
+      <li>See a doctor promptly for trouble swallowing, vomiting, black or bloody stool, weight loss you are not trying for, or symptoms that wake you up.</li>
     </ul>
   </div>
 
@@ -272,7 +293,7 @@ footer li{margin:3px 0}
   <div class="card">
     <h3>Supplements (ask your doctor first)</h3>
     <ul class="rules">
-      <li><b>Creatine monohydrate:</b> 3 to 5 g a day, any time. Expect 1 to 2 kg of water weight early. Tell your doctor before blood work since it raises creatinine.</li>
+      <li><b>Creatine monohydrate:</b> 3 to 5 g a day with a meal, no loading phase (big doses can upset your stomach). Expect 1 to 2 kg of water weight early. Tell your doctor before blood work since it raises creatinine.</li>
       <li><b>Vitamin D3:</b> 1,000 to 2,000 IU a day, October to April.</li>
       <li><b>Whey protein:</b> only to fill gaps. Food first.</li>
       <li>You can be drug tested as a U SPORTS athlete. Buy only products with the NSF Certified for Sport mark, and keep the receipts.</li>
@@ -284,9 +305,10 @@ footer li{margin:3px 0}
     <h3>Tracking</h3>
     <ul class="rules">
       <li>Weigh yourself 3 to 4 mornings a week, after the bathroom and before eating. Use the weekly average.</li>
-      <li>Target gain: 0.25 to 0.45 kg (0.5 to 1 lb) a week. In season, the lower end is fine.</li>
-      <li>Gaining less than 0.1 kg a week for 2 to 3 weeks? Add one snack a day, like a bagel with peanut butter.</li>
-      <li>Gaining more than 0.5 kg a week? Cut about 200 calories, mostly from fat and Sunday starch.</li>
+      <li>Target loss: 0.25 to 0.5 kg (0.5 to 1 lb) a week. Slower is fine in season.</li>
+      <li>Not losing after 3 weeks? Drop about 200 calories on rest days, mostly from snacks.</li>
+      <li>Losing more than 0.7 kg a week, or lifts and skating feel flat? Add a snack back.</li>
+      <li>Never cut on game days or the day before.</li>
       <li>Measure your waist at the belly button once a month. Log your main lifts.</li>
     </ul>
   </div>
@@ -314,7 +336,7 @@ footer li{margin:3px 0}
 <!-- SHOPPING -->
 <section class="panel" id="p-shopping" hidden>
   <h2>Weekly shopping list</h2>
-  <p>Covers your breakfasts, lunches, snacks and game fuel for one week. Mom's supper groceries are at the bottom. Pick the week type, check items off as you go, and tap "Superstore" to search the item on realcanadiansuperstore.ca.</p>
+  <p>One order a week covers your breakfasts, lunches, snacks, game fuel and Sunday prep. Order on the PC Express app or realcanadiansuperstore.ca on Saturday for Sunday pickup or delivery. Tap "Superstore" on any item to find it and add it to your cart. Items marked Staple last a few weeks, so check the pantry first. Mom's supper groceries are at the bottom.</p>
   <div class="toolbar">
     <div class="seg" role="group" aria-label="Week type">
       <button id="modeHome" aria-pressed="true">Home week</button>
@@ -330,17 +352,160 @@ footer li{margin:3px 0}
   <textarea id="copyFallback" hidden readonly style="width:100%;height:160px;margin-top:8px"></textarea>
 </section>
 
+<!-- WORKOUTS -->
+<section class="panel" id="p-workouts" hidden>
+  <h2>Your workouts</h2>
+  <p>On top of team training on Monday and Wednesday at 7:00. Two short sessions in the rink gym after practice, plus one on Sunday. The rink gym has dumbbells, a bench, a barbell and kettlebells, so every session works there.</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>When</th><th>Session</th><th>Time</th></tr></thead>
+    <tbody>
+      <tr><td>Tuesday, after practice</td><td><b>T:</b> lower back, glutes and hamstrings, plus neck</td><td>35 min</td></tr>
+      <tr><td>Thursday, after practice</td><td><b>H:</b> chest, shoulders, back and arms, plus neck</td><td>35 min</td></tr>
+      <tr><td>Sunday</td><td><b>S:</b> full body plus conditioning</td><td>45 min</td></tr>
+      <tr><td>Every day</td><td>Mobility: hips, mid-back and ankles</td><td>10 min</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="card">
+    <h3>Session T: lower back and legs + neck</h3>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Exercise</th><th>Sets × reps</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Dumbbell Romanian deadlift</td><td>3 × 8</td><td>Hinge at the hips, flat back, feel the hamstrings.</td></tr>
+        <tr><td>Kettlebell swing</td><td>3 × 12</td><td>Hips drive it, arms just hold on.</td></tr>
+        <tr><td>Barbell or dumbbell hip thrust (back on the bench)</td><td>3 × 10</td><td>Pause 1 second at the top.</td></tr>
+        <tr><td>Back extension on the bench</td><td>2 × 12</td><td>Hips on the end of the bench, someone holds your feet. Slow, no jerking.</td></tr>
+        <tr><td>Suitcase carry (one kettlebell)</td><td>3 × 30 m each side</td><td>Stand tall, do not lean.</td></tr>
+        <tr><td>Bird dog</td><td>2 × 8 each side</td><td>Lower-back control.</td></tr>
+        <tr><td>Neck isometrics</td><td>2 × 10 s each way</td><td>Push your head into your hand forward, back and to each side. Your hand does not move.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h3>Session H: upper body + neck</h3>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Exercise</th><th>Sets × reps</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Dumbbell bench press</td><td>3 × 8–10</td><td>Two reps left in the tank.</td></tr>
+        <tr><td>One-arm dumbbell row</td><td>3 × 10 each</td><td>Pull to the hip, back width.</td></tr>
+        <tr><td>Seated dumbbell shoulder press</td><td>3 × 10</td><td></td></tr>
+        <tr><td>Lateral raise + rear-delt fly</td><td>3 × 15 each, back to back</td><td>Light weight, shoulder shape.</td></tr>
+        <tr><td>Dumbbell curl + overhead triceps extension</td><td>2 × 12 each, back to back</td><td></td></tr>
+        <tr><td>Neck curl and neck extension on the bench</td><td>2 × 15 each</td><td>Lie on the bench with your head off the end. Hold a light plate on a folded towel. Slow, no pain.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="status">Game the next day: 2 sets of each and stop well short of failure.</p>
+  </div>
+
+  <div class="card">
+    <h3>Session S: full body + conditioning</h3>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Exercise</th><th>Sets × reps</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Barbell front squat or goblet squat</td><td>3 × 6–8</td><td></td></tr>
+        <tr><td>Incline dumbbell press</td><td>3 × 8–10</td><td>Upper chest.</td></tr>
+        <tr><td>Chin-ups, or dumbbell pullover if there is no bar</td><td>3 × as many as you can</td><td>Leave 1 to 2 reps in the tank.</td></tr>
+        <tr><td>Bulgarian split squat</td><td>2 × 10 each leg</td><td>Back foot on the bench.</td></tr>
+        <tr><td>Barbell bent-over row</td><td>3 × 8</td><td>Flat back, pull to the belly button.</td></tr>
+        <tr><td>Kettlebell Turkish get-up</td><td>2 × 3 each side</td><td>Light. Shoulders, core and mobility in one.</td></tr>
+        <tr><td>Conditioning</td><td>10 min</td><td>30 seconds hard, 30 seconds easy on a bike or with kettlebell swings. Or 20 minutes of easy bike where you can still talk.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="status">After a two-game weekend: mobility plus 20 minutes of easy bike only.</p>
+  </div>
+
+  <div class="card">
+    <h3>Mobility, 10 minutes a day</h3>
+    <ul class="rules">
+      <li>90/90 hip switches, 10 each side</li>
+      <li>Couch stretch, 45 seconds each side</li>
+      <li>Open-book rotation for the mid-back, 8 each side</li>
+      <li>Ankle rocks against a wall, 10 each side</li>
+      <li>Deep squat hold, 2 × 30 seconds</li>
+      <li>Cat-cow, 10 slow reps</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>How to progress</h3>
+    <ul class="rules">
+      <li>Hit the top of the rep range on every set, then add weight next time: 2 to 5 lb on dumbbells, 5 to 10 lb on the barbell.</li>
+      <li>Log every set in your training log so you know what to beat.</li>
+      <li>WHOOP recovery in the red (under 34%)? Swap the session for mobility plus easy bike.</li>
+      <li>Nothing heavy for the legs the day before a game.</li>
+      <li>Neck and lower back: start light, move slowly, and stop if anything hurts.</li>
+      <li>Show this to your team strength coach so it fits with the team program.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- PREP -->
+<section class="panel" id="p-prep" hidden>
+  <h2>Sunday prep</h2>
+  <p>About an hour of hands-on time. The slow cooker does the rest. This covers your Monday to Friday lunches, lift-day breakfasts and egg muffins.</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Time</th><th>Step</th></tr></thead>
+    <tbody>
+      <tr><td>1:30</td><td>Chicken in the slow cooker (recipe below). High for 3 to 4 hours.</td></tr>
+      <tr><td>1:40</td><td>Rice on: 3 cups dry white or jasmine rice. Makes about 9 cups.</td></tr>
+      <tr><td>1:45</td><td>Mix the egg muffins and put them in the oven.</td></tr>
+      <tr><td>2:10</td><td>Make 3 overnight oats jars. Chop peppers and cucumber.</td></tr>
+      <tr><td>2:20</td><td>Spread the rice on a tray to cool, then into the fridge within an hour.</td></tr>
+      <tr><td>5:00</td><td>Shred the chicken and pack 5 lunch containers.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="card">
+    <h3>Slow-cooker shredded chicken</h3>
+    <ul class="rules">
+      <li>1.5 kg boneless skinless chicken breasts</li>
+      <li>1 cup low-sodium chicken broth</li>
+      <li>1 tsp each garlic powder, onion powder, chili powder and cumin</li>
+      <li>Cook on high for 3 to 4 hours or low for 6 hours, until it reaches 74°C (165°F). Shred with two forks.</li>
+      <li>Makes about 8 portions of 120 g. Plain chicken works for the salsa bowls, the teriyaki bowls and the wraps.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Egg muffins (12)</h3>
+    <ul class="rules">
+      <li>10 eggs, 1 cup liquid egg whites, 1 diced pepper, ½ cup shredded cheese, pepper and salt-free seasoning</li>
+      <li>Spray a muffin tin, fill each cup ¾ full, bake at 350°F (175°C) for 20 to 22 minutes</li>
+      <li>4 days in the fridge. Freeze the rest and microwave from frozen for about 60 seconds.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Pack the lunches</h3>
+    <ul class="rules">
+      <li>3 salsa chicken bowls: 1½ cups rice, 100 g chicken, ¼ cup black beans, peppers. Add salsa and avocado the day you eat it.</li>
+      <li>2 teriyaki bowls: 1½ cups rice, 120 g chicken, frozen broccoli and carrots. Add the teriyaki when you heat it.</li>
+      <li>Keep 2 portions of plain chicken for wraps.</li>
+      <li>Cooked chicken and rice last 3 to 4 days in the fridge. Freeze Thursday and Friday portions and move them to the fridge the night before.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Overnight oats jars</h3>
+    <ul class="rules">
+      <li>Each jar: 80 g oats, ½ scoop whey, 250 mL milk, 1 cup frozen berries. Stir, lid on, fridge.</li>
+      <li>Eat cold or microwave for 2 minutes. Good for 4 days.</li>
+    </ul>
+  </div>
+</section>
+
 <!-- MOM -->
 <section class="panel" id="p-mom" hidden>
   <h2>For Mom: suppers</h2>
-  <p>Breakfast, lunch and snacks are covered in the day plan. Supper does the most work for recovery, so here's what it should look like and where the schedule changes it.</p>
+  <p>Breakfast, lunch and snacks are covered in the day plan. Suppers are a little lighter on starch and fat, with plenty of protein. Leave these off the plate: tomatoes, mushrooms, spinach, Brussels sprouts, chickpeas, lentils, ground turkey, shrimp, tofu, quinoa.</p>
   <div class="tblwrap"><table>
     <thead><tr><th>Part of the plate</th><th>Practice and game days</th><th>Rest days</th></tr></thead>
     <tbody>
       <tr><td>Protein</td><td>150 to 200 g cooked meat or fish (1½ to 2 palms)</td><td>150 to 180 g cooked</td></tr>
-      <tr><td>Starch</td><td>1½ to 2 cups rice, pasta or quinoa, or 2 to 3 medium potatoes. About ⅓ of the plate.</td><td>About 1 cup. ¼ of the plate.</td></tr>
+      <tr><td>Starch</td><td>About 1½ cups rice or pasta, or 2 medium potatoes. About ⅓ of the plate.</td><td>About ¾ cup. ¼ of the plate.</td></tr>
       <tr><td>Vegetables</td><td>At least 2 cups. About ⅓ of the plate.</td><td>2 to 3 cups. Half the plate.</td></tr>
-      <tr><td>Fat</td><td>1 to 2 tbsp oil, butter or avocado in the cooking</td><td>Same</td></tr>
+      <tr><td>Fat</td><td>About 2 tsp oil or butter in the cooking</td><td>Same</td></tr>
       <tr><td>Drink</td><td>250 mL milk and water</td><td>Same</td></tr>
     </tbody>
   </table></div>
@@ -355,7 +520,8 @@ footer li{margin:3px 0}
     <h3>Lower-salt cooking</h3>
     <ul class="rules">
       <li>Season with garlic, onion, herbs, lemon or lime, vinegar, pepper and salt-free spice blends.</li>
-      <li>Use low-sodium broth, no-salt-added canned tomatoes and beans (or rinse regular canned beans), and lower-sodium soy sauce.</li>
+      <li>Use low-sodium broth, no-salt-added canned beans (or rinse regular ones) and lower-sodium soy sauce.</li>
+      <li>Supper at least 2 to 3 hours before bed, and nothing very greasy or spicy late. It helps his stomach settle at night.</li>
       <li>Skip pre-seasoned or marinated packaged meats and deli meats.</li>
       <li>A little salt on the plate after practice is fine. He sweats a lot of it out.</li>
     </ul>
@@ -365,10 +531,10 @@ footer li{margin:3px 0}
     <h3>Supper ideas that fit</h3>
     <ul class="rules">
       <li>Sheet-pan salmon, roasted baby potatoes, broccoli and carrots, glass of milk.</li>
-      <li>Lean beef or bison chili with no-salt-added kidney beans over rice, side salad.</li>
-      <li>Chicken and vegetable stir-fry with lower-sodium sauce over 2 cups jasmine rice.</li>
-      <li>Turkey meatballs in no-salt-added tomato sauce over whole-wheat spaghetti, green beans.</li>
-      <li>Pork tenderloin, baked sweet potato, roasted Brussels sprouts.</li>
+      <li>Beef and broccoli stir-fry with lower-sodium sauce over 1½ cups jasmine rice.</li>
+      <li>Roast chicken thighs or breasts, baby potatoes and green beans.</li>
+      <li>Pork tenderloin, baked sweet potato, roasted carrots.</li>
+      <li>Lean beef or bison burgers on whole-wheat buns, side salad with cucumber and peppers.</li>
       <li>Chicken fajitas: 3 small whole-wheat tortillas, peppers and onions, salsa, Greek yogurt instead of sour cream.</li>
     </ul>
     <p style="margin-top:6px">Make extra rice, pasta or chicken when you can. Leftovers become his lunches.</p>
@@ -382,462 +548,413 @@ const M=(h,m)=>h*60+(m||0);
 const KINDS={food:'Food',water:'Water',sleep:'Sleep',train:'Train',game:'Game',plan:'Plan'};
 
 /* ---------- day types ---------- */
+// Foods: [kcal, protein g, carbs g, fat g, fibre g] for the serving named in each meal.
+const F={
+ oats80:[300,10.7,54,5.2,8], whey1:[120,24,3,1.5,0], wheyHalf:[60,12,1.5,0.8,0],
+ milk250:[110,9,13,2.5,0], milk300:[132,10.8,15.6,3,0], chocmilk500:[320,16,52,5,1],
+ berries1:[70,1,17,0.5,4], berriesHalf:[35,0.5,8.5,0.3,2], chia1:[58,2,5,3.7,4.1],
+ egg:[72,6.3,0.4,4.8,0], whitesHalf:[60,12.6,0.9,0.2,0], toast:[100,5,17,1.5,3],
+ bagel:[250,10,49,1.5,6], banana:[105,1.3,27,0.4,3.1], apple:[95,0.5,25,0.3,4.4], pear:[100,0.6,27,0.2,5.5], orange:[62,1.2,15.4,0.2,3.1],
+ honey1:[64,0,17,0,0], jam1:[50,0,13,0,0.2], pb1:[95,3.5,3.5,8,1], almonds25:[145,5.3,5.4,12.5,3.1],
+ cheeseString:[80,6,1,6,0], greek175:[100,17,6,0,0], greek250:[140,24,9,0,0], yogCup:[120,15,9,2,0],
+ cottage1:[165,28,6,2.3,0], granolaHalf:[240,6,36,8,4],
+ chicken100:[165,31,0,3.6,0], chicken120:[198,37,0,4.3,0],
+ riceW1:[205,4.3,45,0.4,0.6], riceB1:[218,4.5,46,1.6,3.5], pasta1:[220,8,43,1.3,2.5],
+ beansHalf:[114,7.6,20,0.5,7.5], tortilla:[200,6,34,5,5], hummus3:[105,3,6,7.5,2.4], avoQ:[80,1,4.3,7.3,3.4],
+ salsaQ:[20,0,4,0,1], peppers1:[30,1,7,0.3,2.5], broccoli1:[55,3.7,11,0.6,5.1], carrotsHalf:[27,0.6,6,0.1,2.3], cucumber1:[16,0.7,4,0.1,0.5],
+ greensDress:[70,1,4,5.5,1.5], oj250:[115,1.7,26,0.5,0.5], sport250:[60,0,15,0,0], sport1L:[240,0,60,0,0],
+ roll:[110,3.5,20,2,1], waffles3:[255,6,39,9,4.5], syrup2:[105,0,27,0,0], ricecakes2:[70,1.4,15,0.5,0.4], bar:[140,3,22,5,2],
+ olive2tsp:[80,0,0,9.3,0], parm2:[45,4,0,3,0], teri1:[15,1,3,0,0], eggMuffin:[90,9,1.5,5,0.3], pita:[170,6,35,1.7,5], potato:[160,4.3,37,0.2,3.8]
+};
+// Meals: [what to eat, [[food, servings], ...]]
+const MEALS={
+ prelift:['1 banana, 1 slice toast with honey, 250 mL milk.',[['banana',1],['toast',1],['honey1',1],['milk250',1]]],
+ oats:['Overnight oats jar: 80 g oats, ½ scoop whey, 250 mL milk, 1 cup berries.',[['oats80',1],['wheyHalf',1],['milk250',1],['berries1',1]]],
+ parfait:['Parfait: 175 g high-protein Greek yogurt, ½ cup granola, 1 banana. Plus 2 hard-boiled eggs.',[['greek175',1],['granolaHalf',1],['banana',1],['egg',2]]],
+ eggsToast:['2 eggs and ½ cup egg whites scrambled, 2 slices whole-grain toast with jam, 250 mL orange juice.',[['egg',2],['whitesHalf',1],['toast',2],['jam1',1],['oj250',1]]],
+ eggMuffins:['3 egg muffins, 1 whole-grain bagel, 250 mL orange juice.',[['eggMuffin',3],['bagel',1],['oj250',1]]],
+ waffles:['3 whole-grain waffles, 2 tbsp maple syrup, 175 g Greek yogurt with ½ scoop whey stirred in, 1 cup berries.',[['waffles3',1],['syrup2',1],['greek175',1],['wheyHalf',1],['berries1',1]]],
+ brunch:['3 eggs and ½ cup egg whites with peppers, 2 slices toast, ½ avocado, an orange.',[['egg',3],['whitesHalf',1],['peppers1',1],['toast',2],['avoQ',2],['orange',1]]],
+ lightBreak:['1 bagel with 1 tbsp peanut butter, 1 banana, 250 mL milk.',[['bagel',1],['pb1',1],['banana',1],['milk250',1]]],
+ bowl:['Salsa chicken bowl: 100 g shredded chicken, 1½ cups rice, ¼ cup rinsed black beans, peppers, ¼ cup salsa, ¼ avocado.',[['chicken100',1],['riceW1',1.5],['beansHalf',0.5],['peppers1',1],['salsaQ',1],['avoQ',1]]],
+ bowlBig:['Salsa chicken bowl, big: 120 g chicken, 2 cups rice, ¼ cup black beans, peppers, salsa.',[['chicken120',1],['riceW1',2],['beansHalf',0.5],['peppers1',1],['salsaQ',1]]],
+ teri:['Teriyaki chicken bowl: 120 g shredded chicken, 1½ cups white rice, 1 cup broccoli, ½ cup carrots, 1 tbsp low-sodium teriyaki.',[['chicken120',1],['riceW1',1.5],['broccoli1',1],['carrotsHalf',1],['teri1',1]]],
+ wraps:['2 chicken wraps: 2 large whole-wheat tortillas, 120 g chicken, 3 tbsp hummus, cucumber and peppers. Plus an apple.',[['tortilla',2],['chicken120',1],['hummus3',1],['cucumber1',1],['peppers1',0.5],['apple',1]]],
+ toastPB:['2 slices whole-grain toast with 2 tbsp peanut butter and a banana.',[['toast',2],['pb1',2],['banana',1]]],
+ appleCS:['1 apple and 1 cheese string.',[['apple',1],['cheeseString',1]]],
+ appleAlm:['1 apple and 25 g unsalted almonds.',[['apple',1],['almonds25',1]]],
+ bagelJam:['1 whole-grain bagel with jam.',[['bagel',1],['jam1',1]]],
+ bagelJamB:['1 whole-grain bagel with jam and a banana.',[['bagel',1],['jam1',1],['banana',1]]],
+ yogCupApple:['High-protein yogurt cup and an apple.',[['yogCup',1],['apple',1]]],
+ yogGranola:['175 g Greek yogurt with ½ cup granola.',[['greek175',1],['granolaHalf',1]]],
+ chocMilk:['500 mL chocolate milk.',[['chocmilk500',1]]],
+ shake:['1 scoop whey in 300 mL milk.',[['whey1',1],['milk300',1]]],
+ bedCottage:['1 cup cottage cheese with ½ cup berries.',[['cottage1',1],['berriesHalf',1]]],
+ bedGreek:['250 g Greek yogurt with ½ cup berries.',[['greek250',1],['berriesHalf',1]]],
+ topup:['1 banana and 250 mL sports drink.',[['banana',1],['sport250',1]]],
+ inter:['500 mL sports drink each intermission. Orange slices if you want them.',[['sport1L',1],['orange',1]]],
+ pregamePasta:['2½ cups pasta with chicken, olive oil, garlic and parmesan, 1 dinner roll, 250 mL juice. Low fat, low fibre, nothing new.',[['pasta1',2.5],['chicken100',1],['olive2tsp',1],['parm2',1],['roll',1],['oj250',1]]],
+ pregameRice:['2 cups white rice, 100 g chicken, ½ cup cooked carrots, 1 tbsp low-sodium teriyaki, a banana, 250 mL juice.',[['riceW1',2],['chicken100',1],['carrotsHalf',1],['teri1',1],['banana',1],['oj250',1]]],
+ supperT:['Training-day plate: 150 to 200 g protein, 1½ cups starch, 2 cups vegetables, glass of milk.',[['chicken120',1.4],['riceW1',1.5],['broccoli1',1],['carrotsHalf',2],['olive2tsp',1],['milk250',1]]],
+ supperR:['Rest-day plate: 150 to 180 g protein, about ¾ cup starch, half the plate vegetables.',[['chicken120',1.3],['riceW1',0.75],['broccoli1',1.5],['greensDress',1]]],
+ recovery:['Smaller supper plate: protein, 1 cup starch, vegetables, plus 500 mL water. Keep it light for sleep.',[['chicken120',1.2],['riceW1',1],['broccoli1',1]]],
+ teamMeal:['Team meal: grilled protein, rice or pasta, vegetables, milk. Skip fried food and creamy sauces.',[['chicken120',1.4],['riceW1',1.5],['broccoli1',1],['milk250',1]]],
+ hotelBreak:['Team or hotel breakfast: eggs, oatmeal or toast, fruit, yogurt and juice. Go easy on bacon and sausage.',[['egg',3],['oats80',0.6],['toast',1],['banana',1],['greek175',1],['oj250',1]]],
+ airport:['A wrap, sandwich or rice bowl with chicken. Skip the fried-food court.',[['tortilla',1],['chicken120',1],['riceW1',1.5],['peppers1',0.5]]],
+ buffetBreak:['Omelette or eggs, oatmeal or whole-grain toast, fruit, yogurt. Go easy on pastries and bacon.',[['egg',3],['oats80',0.6],['toast',1],['banana',1],['greek175',1]]],
+ tripLunch:['Build a plate: grilled protein, rice or potatoes, salad or vegetables.',[['chicken120',1.3],['riceW1',1.5],['greensDress',1]]],
+ tripSupper:['Protein main, a starch side and vegetables. Dessert some nights, not every night.',[['chicken120',1.5],['potato',2],['broccoli1',1],['olive2tsp',1],['roll',1]]],
+ tripSnack:['Fruit and yogurt, or half a sandwich.',[['yogCup',1],['banana',1]]],
+ barFruit:['Granola bar and a piece of fruit.',[['bar',1],['apple',1]]],
+ bananaOnly:['1 banana.',[['banana',1]]],
+ bar:['1 lower-sodium granola bar.',[['bar',1]]],
+ offLunch:['Teriyaki chicken bowl with 1 cup rice, or a chicken wrap with a side salad.',[['chicken120',1],['riceW1',1],['broccoli1',1],['teri1',1]]],
+ pbApple:['1 apple with 2 tbsp peanut butter.',[['apple',1],['pb1',2]]],
+ milkSmall:['Glass of milk or a yogurt if you are hungry.',[['milk250',1]]]
+};
+
+const hmTxt=m=>(Math.floor(m/60)%12||12)+':'+String(m%60).padStart(2,'0');
 const wake=(t,extra)=>[[t,'sleep','Wake up',extra||'Sit up for a few seconds before you stand.'],[t,'water','500 mL water','First thing.']];
-const ICE_PRACTICE=[
- [M(16),'train','Practice 4:00 to 5:45','Drink 500 to 1,000 mL per hour. Sports drink on hard days or if you showed up thirsty.'],
- [M(17,50),'food','Right after: 500 mL chocolate milk','Before you shower or drive home.']];
-const SUPPER=[[M(18,30),'food','Supper (Mom)','Training-day plate: protein, 1½ to 2 cups starch, 2 cups vegetables, glass of milk.'],[M(18,30),'water','500 mL with supper','']];
-const PRE_PRACTICE=(food,alt)=>[[M(14),'water','Pee check','Pale like lemonade is good. Dark? Drink 300 to 450 mL now.'],[M(15),'food','Pre-practice snack',food,alt],[M(15),'water','500 mL water','Leave for the rink with a full bottle.']];
-const BEDSNACK=(d,a)=>[['BED-60','food','Before-bed protein',d,a]];
+const MOB=[M(20),'plan','Mobility 10 minutes','Hips, mid-back and ankles. See the Workouts tab.'];
+const BEDS=m=>[['BED-120','food','Last food of the day','m:'+(m||'bedCottage'),'Two hours before lights out, so it sits well. Skip it if supper was late.']];
+const WO={
+ tue:['Rink gym: lower back and legs + neck','About 35 minutes. Session T on the Workouts tab. Log your sets.'],
+ thu:['Rink gym: upper body + neck','About 35 minutes. Session H on the Workouts tab. Log your sets.'],
+ sun:['Sunday session: full body + conditioning','About 45 minutes. Session S on the Workouts tab. Played two games this weekend? Do the mobility and 20 minutes of easy bike only.']};
+function practiceTail(o){ // o: start, end, wo, pre (rows to replace the default pre-practice block), supper
+  const r=o.pre||[[o.start-120,'water','Pee check','Pale like lemonade is good. Dark? Drink 300 to 450 mL now.'],
+   [o.start-60,'food','Pre-practice snack','m:bagelJam','Swap: a banana and 250 mL milk.'],
+   [o.start-60,'water','500 mL water','Leave for the rink with a full bottle.']];
+  const out=[...r,[o.start,'train','Practice '+hmTxt(o.start)+' to '+hmTxt(o.end),'Drink 500 to 1,000 mL per hour. Sports drink on hard days or if you showed up thirsty.']];
+  let t=o.end+5;
+  if(o.wo){out.push([t,'train',WO[o.wo][0],WO[o.wo][1]+(o.wo==='thu'?' Game tomorrow? 2 sets of each, nothing heavy.':'')]);t+=35}
+  out.push([t,'food','Right after: chocolate milk','m:chocMilk']);
+  const sup=Math.max(o.supper||M(18,30),t+30);
+  out.push([sup,'food','Supper (Mom)','m:supperT'],[sup,'water','500 mL with supper',''],MOB);
+  return out;
+}
 const GAMEBLOCK=(g,label)=>[
  [g-70,'water','Pee check at the rink','Dark? Drink 250 to 500 mL now.'],
- [g-60,'food','Top-up','1 banana (or 2 dates) and 250 mL sports drink.'],
- [g,'game',label,'500 mL sports drink each intermission. Orange slices if you want them.'],
- [g+165,'food','500 mL chocolate milk','As soon as you are off the ice.']];
+ [g-60,'food','Top-up','m:topup'],
+ [g,'game',label,'Drink at every intermission.'],
+ [g,'food','Intermissions','m:inter'],
+ [g+165,'food','Chocolate milk','m:chocMilk','As soon as you are off the ice.']];
+const SUNWO=[M(14),'train',WO.sun[0],WO.sun[1],'sun'];
 
 const T={
- lift:{name:'Lift + practice day',short:'Lift',col:'--train',wake:M(6),early:M(21,30),
-  stats:['~4,000','~200 g','5–6 L'],carbs:'~570 g',
+ lift:{name:'Lift + practice',short:'Lift',col:'--train',wake:M(6),early:M(21,30),water:'5–6 L',target:'3,200–3,500',
   rows:[...wake(M(6)),
-   [M(6,15),'food','Pre-lift snack','1 banana, 1 slice toast with honey, 250 mL milk.','No appetite? 500 mL chocolate milk instead. Never lift on nothing.'],
+   [M(6,15),'food','Pre-lift snack','m:prelift','No appetite? 500 mL chocolate milk instead. Never lift on nothing.'],
    [M(7),'train','Team training 7:00 to 8:00','Sip 500 to 750 mL water through the session.'],
-   [M(8,30),'food','Breakfast at home','Overnight oats jar: 80 g oats, ½ scoop whey, 250 mL milk, 1 cup berries, 1 tbsp chia.','Swap: 3 egg muffins, a bagel and 250 mL orange juice.'],
-   [M(9,30),'water','Fill your 1 L bottle','Take it to class. Finish it by lunch.'],
-   [M(11,15),'food','Snack between classes','1 apple and a small handful of unsalted almonds (25 g).','Swap: a pear and a cheese string.'],
-   [M(13),'food','Lunch','Chicken burrito bowl: 100 g chicken, 1½ cups rice, ½ cup rinsed black beans, peppers, salsa, ¼ avocado.','Swap: 2 chicken and hummus wraps with an apple.'],
-   [M(13),'water','500 mL with lunch',''],
-   ...PRE_PRACTICE('1 whole-grain bagel with jam and 1 banana.'),
-   ...ICE_PRACTICE,...SUPPER,
-   ...BEDSNACK('1¼ cups cottage cheese with berries.','Swap: 300 g Greek yogurt with 1 tbsp peanut butter.')]},
- practice:{name:'Practice day',short:'Practice',col:'--food',wake:M(7,30),early:M(21,30),
-  stats:['~3,900','~200 g','4.5–5.5 L'],carbs:'~560 g',
-  rows:[...wake(M(7,30)),
-   [M(8),'food','Breakfast','Parfait: 175 g high-protein Greek yogurt, ¾ cup granola, 1 banana. Plus 2 hard-boiled eggs.','Swap: 3 whole-grain waffles, 2 tbsp maple syrup, Greek yogurt and berries.'],
-   [M(9),'water','Fill your 1 L bottle','Finish it by lunch.'],
-   [M(11),'food','Mid-morning snack','2 slices whole-grain toast with 2 tbsp peanut butter and a banana.','Class day? Pack it as a sandwich and eat it between classes at 11:15.'],
-   [M(12,45),'food','Lunch','2 cups whole-wheat pasta with 120 g lean ground turkey in no-salt-added tomato sauce, side salad.','Swap: chicken burrito bowl.'],
-   [M(12,45),'water','500 mL with lunch',''],
-   ...PRE_PRACTICE('4 Medjool dates and 250 mL milk.','Swap: a bagel with jam and a banana.'),
-   ...ICE_PRACTICE,...SUPPER,
-   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and ½ cup berries.','Swap: 1¼ cups cottage cheese with berries.')]},
- tuesday:{name:'Practice + night class',short:'Tue',col:'--plan',wake:M(7,30),early:M(22,45),
-  stats:['~3,850','~200 g','4.5–5.5 L'],carbs:'~540 g',
-  rows:[...wake(M(7,30)),
-   [M(8),'food','Breakfast','2 eggs and ½ cup egg whites scrambled, 2 slices whole-grain toast with jam, 250 mL orange juice.'],
-   [M(9),'water','Fill your 1 L bottle','Finish it by lunch.'],
-   [M(11),'food','Mid-morning snack','2 slices whole-grain toast with 2 tbsp peanut butter and a banana.'],
-   [M(12,45),'food','Lunch','2 cups whole-wheat pasta with 120 g lean ground turkey in no-salt-added tomato sauce, side salad.'],
-   [M(12,45),'water','500 mL with lunch',''],
-   [M(14,30),'plan','Pack your bag','Mom\'s supper container, an apple, a cheese string, a scoop of protein in a shaker, full 1 L bottle.'],
-   ...PRE_PRACTICE('1 whole-grain bagel with jam and 1 banana.'),
-   ...ICE_PRACTICE,
-   [M(18,15),'food','Supper on campus','Mom\'s packed plate. Microwave it before class.'],
-   [M(18,15),'water','500 mL with supper','Refill the bottle for class.'],
-   [M(19),'plan','Night class 7:00 to 9:45','Keep the bottle on your desk. Finish about 500 mL by the break.'],
-   [M(20,15),'food','Class break snack','1 apple and 1 cheese string.'],
-   [M(22,10),'food','Home: protein shake','1 scoop whey in 300 mL milk.']]},
- travel:{name:'Travel day',short:'Travel',col:'--sleep',wake:M(7,30),early:M(22),
-  stats:['~3,800','~190 g','4.5–5 L'],carbs:'~600 g',
-  rows:[...wake(M(7,30)),
-   [M(8),'food','Big breakfast','Overnight oats jar, 2 hard-boiled eggs and 250 mL orange juice.'],
-   [M(10),'train','Practice 10:00','Short skate. Sip water.'],
-   [M(10,40),'food','Right after: 500 mL chocolate milk and a banana',''],
-   [M(11),'plan','Bus at 11:00','Pack: 2 chicken wraps, 2 bagels, 2 pieces of fruit, unsalted trail mix, granola bars, peanut butter packs, sports drink powder, empty 1 L bottle (fill it past airport security).'],
-   [M(12,30),'food','Lunch on the road','Your packed wraps, or a team meal of rice or pasta with chicken.'],
-   [M(12,30),'water','About 500 mL every 2 hours of travel','Planes and buses dry you out.'],
-   [M(15,30),'food','Afternoon snack','Bagel with peanut butter and a piece of fruit.'],
-   [M(18,30),'food','Supper out','Grilled chicken, fish or steak with rice, pasta or potato and vegetables. Skip fried food and creamy sauces. Game tomorrow, so take the extra bread or rice.'],
-   ...BEDSNACK('Greek yogurt cup, or 500 mL milk with a granola bar.')]},
- homegame:{name:'Home game day',short:'Home game',col:'--game',wake:M(7,30),early:M(24),game:true,
-  stats:['~4,000','~190 g','5–6 L'],carbs:'~630 g',
-  rows:[...wake(M(7,30)),
-   [M(8),'food','Breakfast','2 egg muffins, 1 whole-grain bagel, 1 banana, 250 mL orange juice.'],
-   [M(10),'train','Morning ice 10:00','Sip water.'],
-   [M(10,50),'food','Right after: 500 mL chocolate milk',''],
-   [M(12,30),'food','Lunch','2 chicken and hummus wraps and an apple.'],
+   [M(8,30),'food','Breakfast at home','m:oats','Swap: 3 egg muffins, a bagel and orange juice.'],
+   [M(9,30),'water','Fill your 1 L bottle','Finish it by lunch.'],
+   [M(12,30),'food','Lunch','m:teri','Swap: salsa chicken bowl.'],
    [M(12,30),'water','500 mL with lunch',''],
-   [M(13,30),'sleep','Nap 20 to 30 minutes','Set an alarm. Longer naps leave you groggy.'],
-   [M(15,30),'food','Pre-game meal','2½ cups pasta, 80 to 100 g chicken, 1 cup low-sodium tomato sauce, 1 dinner roll, 250 mL juice. Low fat, low fibre, nothing new.'],
-   [M(15,30),'water','500 to 600 mL',''],
-   ...GAMEBLOCK(M(19),'Game 7:00 at the Co-operators Centre'),
-   [M(22,30),'food','Recovery meal at home','Saved supper plate, a bit smaller than usual, plus 500 mL water.']]},
- homegameNI:{name:'Home game day',short:'Home game',col:'--game',wake:M(8,30),early:M(24),game:true,
-  stats:['~4,000','~190 g','5–6 L'],carbs:'~630 g',
-  rows:[...wake(M(8,30)),
-   [M(9),'food','Breakfast','2 egg muffins, 1 whole-grain bagel, 1 banana, 250 mL orange juice.'],
-   [M(10),'water','Fill your 1 L bottle',''],
-   [M(11),'food','Snack','175 g high-protein yogurt and an apple.'],
-   [M(12,30),'food','Lunch','2 chicken and hummus wraps and an apple.'],
-   [M(12,30),'water','500 mL with lunch',''],
-   [M(13,30),'sleep','Nap 20 to 30 minutes','Set an alarm.'],
-   [M(15,30),'food','Pre-game meal','2½ cups pasta, 80 to 100 g chicken, 1 cup low-sodium tomato sauce, 1 dinner roll, 250 mL juice.'],
-   [M(15,30),'water','500 to 600 mL',''],
-   ...GAMEBLOCK(M(19),'Game 7:00 at the Co-operators Centre'),
-   [M(22,30),'food','Recovery meal at home','Saved supper plate, a bit smaller than usual, plus 500 mL water.']]},
- homegame5:{name:'Home game day (5 p.m.)',short:'Home 5pm',col:'--game',wake:M(8,30),early:M(22,30),game:true,
-  stats:['~3,850','~185 g','5–6 L'],carbs:'~610 g',
-  rows:[...wake(M(8,30)),
-   [M(9),'food','Breakfast','Overnight oats jar, 250 mL orange juice, 1 slice toast with peanut butter.'],
-   [M(10),'water','Fill your 1 L bottle',''],
-   [M(11),'food','Snack','175 g high-protein yogurt and an apple.'],
-   [M(13,30),'food','Pre-game meal','2 cups white rice, 100 g chicken, ½ cup cooked carrots, 1 tbsp low-sodium teriyaki, 1 banana, 250 mL juice.'],
-   [M(13,30),'water','500 to 600 mL',''],
-   [M(14,15),'sleep','Nap 20 to 30 minutes','Set an alarm.'],
-   ...GAMEBLOCK(M(17),'Game 5:00 at the Co-operators Centre'),
-   [M(20,30),'food','Supper (Mom)','Training-day plate.']]},
- daytrip:{name:'Road game (bus day trip)',short:'Away',col:'--gold',wake:M(8,30),early:M(26),game:true,
-  stats:['~4,000','~190 g','5–6 L'],carbs:'~630 g',
-  rows:[...wake(M(8,30)),
-   [M(9),'food','Breakfast','Overnight oats jar, 250 mL orange juice, 1 slice toast with peanut butter.'],
-   [M(11,30),'food','Lunch before the bus','Chicken burrito bowl with 2 cups rice.'],
-   [M(11,30),'water','500 mL with lunch',''],
-   [M(12,30),'plan','Bus at 12:30','Cooler bag: pre-game meal container (pasta or rice bowl), 2 bananas, 2 dates, 500 mL chocolate milk, a chicken wrap for the ride home, sports drink powder, two 1 L bottles.'],
-   [M(12,30),'water','Sip on the bus','About 500 mL every 2 hours.'],
-   [M(15,30),'food','Pre-game meal','Team meal if there is one: pasta or rice with chicken, bread, juice. If not, eat your packed meal.'],
-   ...GAMEBLOCK(M(19),'Game 7:00'),
-   [M(22,15),'food','On the bus','Chicken wrap and a piece of fruit. Drink about 1 L on the ride home.']]},
- roadgame:{name:'Road trip game day',short:'Road',col:'--gold',wake:M(7,30),early:M(23,30),game:true,
-  stats:['~4,000','~190 g','5–6 L'],carbs:'~630 g',
-  rows:[...wake(M(7,30)),
-   [M(8),'food','Team or hotel breakfast','Eggs, oatmeal or toast, fruit, yogurt and juice. Go easy on bacon and sausage.'],
-   [M(10),'train','Morning ice 10:00','Sip water.'],
-   [M(10,50),'food','Right after: chocolate milk or a banana','Pack 2 shelf-stable chocolate milk cartons for the trip.'],
-   [M(12,30),'food','Lunch','Rice or pasta with chicken, bread, fruit and milk.'],
-   [M(13,30),'sleep','Nap 20 to 30 minutes','Set an alarm.'],
-   [M(15,30),'food','Pre-game meal','Pasta with tomato sauce and chicken, bread, juice. Low fat, nothing new.'],
-   [M(15,30),'water','500 to 600 mL',''],
-   ...GAMEBLOCK(M(19),'Game 7:00'),
-   [M(22,30),'food','Recovery meal','Team meal: protein, rice or pasta, vegetables, milk. If it\'s pizza, have 2 slices plus milk or a protein shake.']]},
- roadgameNI:null,
- roadgame3:{name:'Road trip game day (3 p.m.)',short:'Road 3pm',col:'--gold',wake:M(7,30),early:M(23),game:true,
-  stats:['~3,850','~185 g','5–6 L'],carbs:'~610 g',
-  rows:[...wake(M(7,30)),
-   [M(8),'food','Big breakfast','Team or hotel breakfast: eggs, oatmeal, toast, fruit, yogurt, juice.'],
-   [M(9),'water','Fill your 1 L bottle',''],
-   [M(11,30),'food','Pre-game meal','2 cups rice or pasta, 100 g chicken, cooked vegetables, a banana, juice.'],
-   [M(11,30),'water','500 to 600 mL',''],
-   ...GAMEBLOCK(M(15),'Game 3:00'),
-   [M(18,30),'food','Recovery supper','Team meal: protein, starch, vegetables, milk.'],
-   [M(19,30),'plan','Travel home','Refill your bottle. Snack on a sandwich, yogurt or fruit. About 500 mL every 2 hours.']]},
- cubs:{name:'Cougar Cubs Sunday',short:'Cubs',col:'--water',wake:M(9),early:M(21,30),
-  stats:['~3,300','~185 g','3.5–4 L'],carbs:'~380 g',
-  rows:[...wake(M(9),'After a late bus night, get up by 9:15 and nap later instead of sleeping in.'),
-   [M(9,15),'food','Light breakfast','1 bagel with peanut butter, 1 banana, 250 mL milk.'],
-   [M(10,30),'train','Cougar Cubs 10:30 to 12:15','Bring a full 1 L bottle. Drink 500 to 750 mL.'],
-   [M(12,45),'food','Brunch','3 eggs and ½ cup egg whites with spinach and mushrooms, 2 slices toast, ½ avocado, an orange.'],
-   [M(12,45),'water','500 mL',''],
-   [M(15,30),'food','Snack','1 apple with 2 tbsp peanut butter, plus 175 g Greek yogurt with ½ cup granola.'],
-   [M(16),'plan','Sunday food prep (about 1 hour)','4 overnight oats jars, 12 egg muffins, 1 kg chicken baked and sliced, a big pot of rice, 6 hard-boiled eggs.'],
-   [M(18),'food','Supper (Mom)','Rest-day plate: protein, about 1 cup starch, half the plate vegetables.'],
-   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and berries.')]},
- off:{name:'Off day',short:'Off',col:'--muted',wake:M(8,30),early:M(21,30),
-  stats:['~3,100','~185 g','3–3.5 L'],carbs:'~335 g',
-  rows:[...wake(M(8,30),'Keep it within about an hour of your weekday wake-up.'),
-   [M(9,30),'food','Brunch','3 eggs and ½ cup egg whites with spinach and mushrooms, 2 slices toast, ½ avocado, an orange.'],
-   [M(10),'plan','Get outside','30 minutes of daylight.'],
-   [M(10,30),'water','Fill your 1 L bottle','Rest days still need 3 to 3.5 L.'],
-   [M(13),'food','Lunch','Lentil-quinoa salad (1 cup lentils, ½ cup quinoa, vegetables, olive-oil dressing) and a whole-grain pita.'],
-   [M(15,30),'food','Snack','Apple with 2 tbsp peanut butter, plus Greek yogurt with granola.'],
-   [M(16),'plan','Sunday food prep (about 1 hour)','4 overnight oats jars, 12 egg muffins, 1 kg chicken baked and sliced, a big pot of rice, 6 hard-boiled eggs.','sun'],
-   [M(18),'food','Supper (Mom)','Rest-day plate: protein, about 1 cup starch, half the plate vegetables.'],
-   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and berries.')]}
-};
-// road game without morning ice
-T.roadgameNI=Object.assign({},T.roadgame,{rows:T.roadgame.rows.filter(r=>!(r[0]===M(10)&&r[1]==='train')&&!(r[0]===M(10,50)))});
-Object.assign(T,{
- finalsprac:{name:'Finals practice day',short:'Finals',col:'--food',wake:M(8),early:M(21,30),
-  stats:['~3,700','~195 g','4–5 L'],carbs:'~500 g',
+   ...practiceTail({start:M(16),end:M(17,45)}),
+   ...BEDS()]},
+ wLiftMon:null, // filled below
+ finalsprac:null, finalspracT:null, finalspracH:null,
+ finalsnight:{name:'Practice + evening final',short:'Final',col:'--exam',wake:M(8),early:M(23),water:'4–5 L',target:'3,100–3,300',
   rows:[...wake(M(8)),
-   [M(8,30),'food','Breakfast','Greek yogurt parfait: 175 g high-protein yogurt, ¾ cup granola, 1 banana. Plus 2 hard-boiled eggs.','Swap: overnight oats jar.'],
-   [M(9,15),'plan','Study block','Work in 50-minute blocks with 10-minute breaks. Drink some water every break.'],
-   [M(9,15),'water','Fill your 1 L bottle','Finish it by lunch.'],
-   [M(11),'food','Mid-morning snack','2 slices whole-grain toast with 2 tbsp peanut butter and a banana.'],
-   [M(13),'food','Lunch','Chicken burrito bowl, or turkey pasta with a side salad.'],
-   [M(13),'water','500 mL with lunch',''],
-   [M(14,15),'water','Pee check','Pale like lemonade is good. Dark? Drink 300 to 450 mL now.'],
-   [M(15,15),'food','Pre-practice snack','1 whole-grain bagel with jam and 1 banana.','Swap: 4 dates and 250 mL milk.'],
-   [M(15,15),'water','500 mL water','Leave for the rink with a full bottle.'],
-   [M(16,15),'train','Practice 4:15 to 5:15','Drink 500 to 750 mL. Sports drink only on a hard skate.'],
-   [M(17,20),'food','Right after: 500 mL chocolate milk',''],
-   [M(18),'food','Supper (Mom)','Training-day plate: protein, 1½ cups starch, 2 cups vegetables, glass of milk.'],
-   [M(18),'water','500 mL with supper',''],
-   [M(19),'plan','Evening study','Wrap up by 10 p.m. Sleep helps you remember what you studied.'],
-   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and ½ cup berries.','Swap: 1¼ cups cottage cheese with berries.')]},
- finalsnight:{name:'Practice + evening final',short:'Final',col:'--exam',wake:M(8),early:M(23),
-  stats:['~3,700','~195 g','4–5 L'],carbs:'~500 g',
-  rows:[...wake(M(8)),
-   [M(8,30),'food','Breakfast','2 eggs and ½ cup egg whites scrambled, 2 slices whole-grain toast with jam, 250 mL orange juice.'],
+   [M(8,30),'food','Breakfast','m:eggsToast'],
    [M(9,15),'plan','Review','Last pass on your Sociology notes. 50-minute blocks, water at every break.'],
    [M(9,15),'water','Fill your 1 L bottle','Finish it by lunch.'],
-   [M(11),'food','Mid-morning snack','2 slices whole-grain toast with 2 tbsp peanut butter and a banana.'],
-   [M(12,45),'food','Lunch','Turkey pasta with a side salad.'],
+   [M(11),'food','Mid-morning snack','m:appleCS'],
+   [M(12,45),'food','Lunch','m:teri'],
    [M(12,45),'water','500 mL with lunch',''],
    [M(13,45),'sleep','Nap 20 minutes (optional)','Helps you stay sharp through a 3-hour evening exam. Set an alarm.'],
-   [M(15,15),'food','Pre-practice snack','1 whole-grain bagel with jam and 1 banana.'],
+   [M(15,15),'food','Pre-practice snack','m:bagelJam'],
    [M(15,15),'water','500 mL water',''],
    [M(16,15),'train','Practice 4:15 to 5:15','Drink 500 to 750 mL.'],
-   [M(17,20),'food','Right after: 500 mL chocolate milk',''],
-   [M(17,45),'food','Early supper','Mom\'s training-day plate at 5:45. Normal food, nothing greasy or new.'],
+   [M(17,20),'food','Right after: chocolate milk','m:chocMilk'],
+   [M(17,45),'food','Early supper','m:supperT','Mom has it ready at 5:45. Normal food, nothing greasy or new.'],
    [M(17,45),'water','500 mL with supper','Then refill your bottle for the exam.'],
    [M(18,30),'plan','Head to campus','Water bottle, a granola bar, pens and student ID. Check whether snacks are allowed in the exam room.'],
-   [M(19),'plan','Sociology 100 final, 7:00 to 10:00','Sip water. If snacks are allowed, eat the granola bar around 8:30.'],
-   [M(22,20),'food','Home: protein shake','1 scoop whey in 300 mL milk.']]},
- study:{name:'Study day',short:'Study',col:'--exam',wake:M(8),early:M(21,30),
-  stats:['~3,200','~185 g','3–3.5 L'],carbs:'~380 g',
+   [M(19),'plan','Sociology 100 final, 7:00 to 10:00','Sip water.'],
+   [M(20,30),'food','Granola bar, if snacks are allowed','m:bar'],
+   [M(22,15),'food','Home: small snack','m:milkSmall','Only if you are hungry. Lights out soon after.']]},
+ study:{name:'Study day',short:'Study',col:'--exam',wake:M(8),early:M(21,30),water:'3–3.5 L',target:'2,500–2,800',
   rows:[...wake(M(8)),
-   [M(8,30),'food','Breakfast','2 eggs and ½ cup egg whites scrambled, 2 slices whole-grain toast, 250 mL orange juice.','Swap: overnight oats jar.'],
+   [M(8,30),'food','Breakfast','m:eggsToast','Swap: overnight oats jar.'],
    [M(9,15),'plan','Study block','50 minutes on, 10 minutes off. Phone in another room.'],
    [M(9,15),'water','Fill your 1 L bottle','Drink some at every break.'],
-   [M(11),'food','Snack','1 apple and a small handful of unsalted almonds.'],
-   [M(12,30),'food','Lunch','Chicken burrito bowl, or turkey pasta with a side salad.'],
+   [M(12,30),'food','Lunch','m:teri'],
    [M(12,30),'water','500 mL with lunch',''],
    [M(13,30),'plan','Get outside','20 to 30 minute walk before the afternoon block.'],
-   [M(15,30),'food','Snack','175 g Greek yogurt with ½ cup granola, or toast with peanut butter.'],
-   [M(18),'food','Supper (Mom)','Rest-day plate: protein, about 1 cup starch, half the plate vegetables.'],
+   [M(11),'food','Snack','m:toastPB'],
+   [M(15,30),'food','Snack','m:yogCupApple'],
+   [M(18),'food','Supper (Mom)','m:supperR'],
    [M(18),'water','500 mL with supper',''],
    [M(19),'plan','Evening study','Wrap up by 10 p.m. Sleep helps you remember what you studied.'],
-   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and berries.')]},
- examam:{name:'Exam day (morning)',short:'Exam',col:'--exam',wake:M(7),early:M(21,30),
-  stats:['~3,200','~185 g','3–3.5 L'],carbs:'~380 g',
+   MOB,...BEDS('bedGreek')]},
+ examam:{name:'Exam day (morning)',short:'Exam',col:'--exam',wake:M(7),early:M(21,30),water:'3–3.5 L',target:'2,500–2,800',
   rows:[...wake(M(7),'Normal wake-up after a normal night. No all-nighter.'),
-   [M(7,15),'food','Breakfast','Overnight oats jar and 2 hard-boiled eggs. Food you know, nothing new.'],
+   [M(7,15),'food','Breakfast','m:oats','Food you know, nothing new.'],
    [M(7,15),'water','250 to 500 mL','Enough to start the day, not so much you need to leave the exam.'],
    [M(8,15),'plan','Leave for the exam','Water bottle, pens, calculator, student ID.'],
-   [M(8,40),'food','Banana before you go in',''],
    [M(9),'plan','Business 100 final, 9:00 to 11:00','Sip water.'],
-   [M(11,30),'food','Lunch','Chicken burrito bowl.'],
+   [M(11,30),'food','Lunch','m:bowl'],
    [M(11,30),'water','Fill your 1 L bottle',''],
    [M(13),'plan','Reset','Walk, stretch or nap 20 to 30 minutes. Then start Sociology review.'],
-   [M(15,30),'food','Snack','Apple with 2 tbsp peanut butter, plus 175 g Greek yogurt.'],
-   [M(18),'food','Supper (Mom)','Rest-day plate.'],
+   [M(15,30),'food','Snack','m:toastPB'],
+   [M(18),'food','Supper (Mom)','m:supperR'],
    [M(18),'water','500 mL with supper',''],
-   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and berries.')]},
- exampm:{name:'Exam day (afternoon)',short:'Exam',col:'--exam',wake:M(8,30),early:M(21,30),
-  stats:['~3,200','~185 g','3–3.5 L'],carbs:'~380 g',
+   MOB,...BEDS('bedGreek')]},
+ exampm:{name:'Exam day (afternoon)',short:'Exam',col:'--exam',wake:M(8,30),early:M(21,30),water:'3–3.5 L',target:'2,500–2,800',
   rows:[...wake(M(8,30)),
-   [M(9),'food','Breakfast','2 eggs and ½ cup egg whites, 2 slices whole-grain toast, 250 mL orange juice.'],
+   [M(9),'food','Breakfast','m:eggsToast'],
    [M(9,30),'plan','Light review','Skim your notes. No new material today.'],
    [M(9,30),'water','Fill your 1 L bottle',''],
-   [M(11),'food','Snack','175 g Greek yogurt with ½ cup granola.'],
-   [M(12),'food','Lunch','Turkey pasta or a chicken wrap. A normal size, so you are not sleepy at 3 p.m.'],
+   [M(10,30),'food','Snack','m:appleAlm'],
+   [M(12),'food','Lunch','m:teri','A normal size, so you are not sleepy at 3 p.m.'],
    [M(12),'water','500 mL with lunch',''],
    [M(13,15),'plan','Leave for the exam','Water bottle, pens, student ID.'],
-   [M(13,40),'food','Banana before you go in',''],
+   [M(13,40),'food','Before you go in','m:bananaOnly'],
    [M(14),'plan','English 100 final, 2:00 to 5:00','Sip water.'],
-   [M(17,15),'food','Snack after','Chocolate milk or a piece of fruit. Finals are done.'],
-   [M(18),'food','Supper (Mom)','Rest-day plate.'],
-   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and berries.')]},
- break:{name:'Holiday break',short:'Break',col:'--muted',wake:M(8,30),early:M(21,30),
-  stats:['~3,100','~185 g','3–3.5 L'],carbs:'~335 g',
+   [M(17,15),'food','Snack after','m:yogCupApple','Finals are done.'],
+   [M(18,30),'food','Supper (Mom)','m:supperR'],
+   MOB,...BEDS('bedGreek')]},
+ cubs:{name:'Cougar Cubs Sunday',short:'Cubs',col:'--water',wake:M(9),early:M(21,30),water:'3.5–4 L',target:'2,600–2,900',
+  rows:[...wake(M(9),'After a late game night, get up by 9:15 and nap later instead of sleeping in.'),
+   [M(9,15),'food','Light breakfast','m:lightBreak'],
+   [M(10,30),'train','Cougar Cubs 10:30 to 12:15','Bring a full 1 L bottle. Drink 500 to 750 mL.'],
+   [M(12,45),'food','Brunch','m:brunch'],
+   [M(12,45),'water','500 mL',''],
+   SUNWO,
+   [M(14,50),'food','After your session','m:shake'],
+   [M(15,30),'food','Snack','m:toastPB'],
+   [M(15,30),'plan','Sunday food prep (about 1 hour)','Slow-cooker chicken, rice, egg muffins and oats jars. See the Prep tab.'],
+   [M(18),'food','Supper (Mom)','m:supperR'],
+   MOB,...BEDS()]},
+ cubsprac:{name:'Cougar Cubs + practice',short:'Cubs+P',col:'--water',wake:M(8,30),early:M(21,30),water:'5–5.5 L',target:'2,900–3,200',
+  rows:[...wake(M(8,30)),
+   [M(9),'food','Light breakfast','m:lightBreak'],
+   [M(10,30),'train','Cougar Cubs 10:30 to 12:15','Bring a full 1 L bottle. Drink 500 to 750 mL.'],
+   [M(12,30),'food','Lunch','m:bowl'],
+   [M(12,30),'water','500 mL with lunch',''],
+   [M(13),'plan','Quick food prep','Start the slow-cooker chicken now. It is done after practice. See the Prep tab.'],
+   ...practiceTail({start:M(16),end:M(17,45)}),
+   ...BEDS()]},
+ off:{name:'Off day',short:'Off',col:'--muted',wake:M(8,30),early:M(21,30),water:'3–3.5 L',target:'2,500–2,800',
+  rows:[...wake(M(8,30),'Keep it within about an hour of your weekday wake-up.'),
+   [M(9,30),'food','Brunch','m:brunch'],
+   [M(10,30),'water','Fill your 1 L bottle','Rest days still need 3 to 3.5 L.'],
+   [M(13),'food','Lunch','m:offLunch'],
+   SUNWO,
+   [M(14,50),'food','After your session','m:shake'],
+   [M(15,30),'food','Snack','m:toastPB'],
+   [M(15,30),'plan','Sunday food prep (about 1 hour)','Slow-cooker chicken, rice, egg muffins and oats jars. See the Prep tab.','sun'],
+   [M(18),'food','Supper (Mom)','m:supperR'],
+   MOB,...BEDS('bedGreek')]},
+ break:{name:'Holiday break',short:'Break',col:'--muted',wake:M(8,30),early:M(21,30),water:'3–3.5 L',target:'2,500–2,800',
   rows:[...wake(M(8,30),'Keep it within about an hour of your school-day wake-up.'),
-   [M(9,30),'food','Breakfast','3 eggs and ½ cup egg whites with spinach and mushrooms, 2 slices toast, ½ avocado, an orange.'],
-   [M(10,30),'plan','Stay active','Do the team\'s off-ice program if you have one, or get a workout in most days.'],
+   [M(9,30),'food','Breakfast','m:brunch'],
    [M(10,30),'water','Fill your 1 L bottle','Break days still need 3 to 3.5 L.'],
-   [M(13),'food','Lunch','Lentil-quinoa salad and a whole-grain pita, or leftovers with a protein.'],
-   [M(15,30),'food','Snack','Apple with 2 tbsp peanut butter, plus Greek yogurt with granola.'],
-   [M(18),'food','Supper','Rest-day plate. Holiday meals are fine: fill up on protein and vegetables first.'],
-   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and berries.')]},
- trip:{name:'Florida trip',short:'Trip',col:'--trip',wake:M(8),early:M(22,30),
-  stats:['~3,200','~180 g','4–5 L'],carbs:'~380 g',
+   [M(13),'food','Lunch','m:offLunch'],
+   SUNWO,
+   [M(14,50),'food','After your session','m:shake'],
+   [M(15,30),'food','Snack','m:toastPB'],
+   [M(18),'food','Supper','m:supperR','Holiday meals are fine: fill up on protein and vegetables first.'],
+   MOB,...BEDS('bedGreek')]},
+ flyout:{name:'Fly to Florida',short:'Fly',col:'--trip',wake:M(7,30),early:M(23),water:'3.5–4 L',target:'2,300–2,800',
+  rows:[...wake(M(7,30)),
+   [M(8),'food','Breakfast at home','m:eggsToast','Start the day full.'],
+   [M(9),'plan','Pack a snack bag','2 granola bars, 2 apples, a bag of unsalted almonds, an empty 1 L bottle.'],
+   [M(11),'water','Fill your bottle past security','Planes are dry. About 250 mL for every hour in the air.'],
+   [M(12,30),'food','Airport lunch','m:airport'],
+   [M(16),'food','Snack','m:barFruit'],
+   [M(19),'food','Supper in Florida','m:tripSupper','Local time is 1 hour ahead.']]},
+ trip:{name:'Florida trip',short:'Trip',col:'--trip',wake:M(8),early:M(22,30),water:'4–5 L',target:'2,300–2,800',
   rows:[...wake(M(8),'Local time.'),
-   [M(8,30),'food','Breakfast buffet','Omelette or eggs, oatmeal or whole-grain toast, fruit, yogurt. Go easy on pastries and bacon.'],
+   [M(8,30),'food','Breakfast buffet','m:buffetBreak'],
    [M(9),'water','Carry a full bottle','Sun, heat and salty food dry you out. Aim for 4 to 5 L.'],
-   [M(10),'plan','Move','Ship gym, swim or a long walk. 30 minutes most days keeps your legs ready for January.'],
-   [M(12,30),'food','Lunch','Build a plate: grilled protein, rice or potatoes, salad or vegetables.'],
+   [M(10),'train','Move','Ship gym, swim or a long walk. 30 minutes most days keeps your legs ready for January.'],
+   [M(12,30),'food','Lunch','m:tripLunch'],
    [M(15),'water','Pee check','Dark? Drink 500 mL now.'],
-   [M(15,30),'food','Snack','Fruit and yogurt, or half a sandwich.'],
-   [M(18,30),'food','Supper','Protein main, a starch side and vegetables. Dessert some nights, not every night.'],
-   ...BEDSNACK('Glass of milk or a yogurt if you are hungry.')]},
- disney:{name:'Disney day',short:'Disney',col:'--trip',wake:M(6,15),early:M(24,30),
-  stats:['~3,300','~170 g','4–5 L'],carbs:'~420 g',
+   [M(15,30),'food','Snack','m:tripSnack'],
+   [M(18,30),'food','Supper','m:tripSupper','Finish eating 2 to 3 hours before bed.']]},
+ disney:{name:'Disney day',short:'Disney',col:'--trip',wake:M(6,15),early:M(24,30),water:'4–5 L',target:'2,300–2,800',
   rows:[...wake(M(6,15),'Off the ship at 7:30. Local time.'),
-   [M(6,30),'food','Breakfast on the ship','Eggs, oatmeal or toast, and fruit. Eat a real breakfast, since lunch may be late.'],
+   [M(6,30),'food','Breakfast on the ship','m:buffetBreak','Eat a real breakfast, since lunch may be late.'],
    [M(7),'plan','Pack your park bag','Refillable bottle, 2 granola bars, a piece of fruit, sunscreen.'],
    [M(11),'water','Refill at every fountain','You are on your feet all day. Drink about 500 mL every hour or two.'],
-   [M(12,30),'food','Lunch','Grilled chicken, a rice bowl or a wrap. Skip the fries-only meal.'],
-   [M(15,30),'food','Snack','Granola bar or fruit. One park treat is fine.'],
-   [M(18,30),'food','Supper','Protein, starch and vegetables. Milk or water instead of pop.'],
-   [M(18,30),'water','500 mL with supper','']]}
-});
-T.cubsprac={name:'Cougar Cubs + practice',short:'Cubs+P',col:'--water',wake:M(8,30),early:M(21,30),
-  stats:['~3,900','~200 g','5–5.5 L'],carbs:'~560 g',
-  rows:[...wake(M(8,30)),
-   [M(9),'food','Light breakfast','1 bagel with peanut butter, 1 banana, 250 mL milk.'],
-   [M(10,30),'train','Cougar Cubs 10:30 to 12:15','Bring a full 1 L bottle. Drink 500 to 750 mL.'],
-   [M(12,30),'food','Lunch','Chicken burrito bowl with 1½ cups rice.'],
-   [M(12,30),'water','500 mL with lunch',''],
-   ...PRE_PRACTICE('1 whole-grain bagel with jam and 1 banana.'),
-   ...ICE_PRACTICE,...SUPPER,
-   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and berries.')]};
-T.travelJ=Object.assign({},T.travel,{rows:T.travel.rows.map(r=>
-  r[0]===M(10)&&r[1]==='train'?[M(9,30),'train','Skate 9:30 to 10:00','Sip water.']:
-  r[0]===M(10,40)?[M(10,5),'food','Right after: 500 mL chocolate milk and a banana','']:
-  r[0]===M(11)&&r[1]==='plan'?[M(10,30),'plan','Leave for Calgary at 10:30','Pack: 2 chicken wraps, 2 bagels, 2 pieces of fruit, unsalted trail mix, granola bars, peanut butter packs, sports drink powder, full 1 L bottle.']:r)});
-
-const WPACK=[M(9,30),'plan','Pack your day bag','Lunch, pre-practice snack, 1 L bottle and hockey bag. You go straight from class to the rink.'];
-const WMWAFT=[
-   [M(13,30),'plan','ECON 100, 1:30 to 2:20','Bottle on the desk.'],
-   [M(14,20),'food','Pre-practice snack (between classes)','Bagel with jam and a banana. Eat it on the walk to your next class.'],
-   [M(14,20),'water','Refill your bottle','Finish 500 mL by 3:45.'],
-   [M(14,30),'plan','BUS 210, 2:30 to 3:45','Leave at 3:45 sharp for the rink.'],
-   ...ICE_PRACTICE,...SUPPER];
-T.wLiftMon={name:'Lift + classes + practice',short:'Lift',col:'--train',wake:M(6),early:M(21,30),
-  stats:['~4,000','~200 g','5–6 L'],carbs:'~570 g',
-  rows:[...wake(M(6)),
-   [M(6,15),'food','Pre-lift snack','1 banana, 1 slice toast with honey, 250 mL milk.','No appetite? 500 mL chocolate milk instead.'],
-   [M(7),'train','Team training 7:00 to 8:00','Sip 500 to 750 mL water through the session.'],
-   [M(8,30),'food','Breakfast at home','Overnight oats jar: 80 g oats, ½ scoop whey, 250 mL milk, 1 cup berries, 1 tbsp chia.','Swap: 3 egg muffins, a bagel and 250 mL orange juice.'],
-   WPACK,
-   [M(10,30),'plan','MATH 102, 10:30 to 11:20',''],
-   [M(11,45),'food','Lunch','Chicken burrito bowl: 100 g chicken, 1½ cups rice, ½ cup rinsed black beans, peppers, salsa, ¼ avocado.','Swap: 2 chicken and hummus wraps with an apple.'],
-   [M(11,45),'water','500 mL with lunch',''],
-   ...WMWAFT,
-   ...BEDSNACK('1¼ cups cottage cheese with berries.','Swap: 300 g Greek yogurt with 1 tbsp peanut butter.')]};
-T.wMon=Object.assign({},T.wLiftMon,{name:'Classes + practice',short:'Practice',col:'--food',wake:M(8),stats:['~3,900','~200 g','4.5–5.5 L'],carbs:'~560 g',
-  rows:[...wake(M(8)),
-   [M(8,30),'food','Breakfast','Greek yogurt parfait: 175 g high-protein yogurt, ¾ cup granola, 1 banana. Plus 2 hard-boiled eggs.','Swap: overnight oats jar.'],
-   ...T.wLiftMon.rows.filter(r=>typeof r[0]==='string'||r[0]>=M(9,30))]});
-T.wLiftWed={name:'Lift + classes + practice',short:'Lift',col:'--train',wake:M(6),early:M(21,30),
-  stats:['~4,000','~200 g','5–6 L'],carbs:'~570 g',
-  rows:[...wake(M(6)),
-   [M(6,15),'food','Pre-lift snack','1 banana, 1 slice toast with honey, 250 mL milk.','No appetite? 500 mL chocolate milk instead.'],
-   [M(7),'train','Team training 7:00 to 8:00','Sip 500 to 750 mL water through the session.'],
-   [M(8,30),'food','Breakfast at home','Overnight oats jar.','Swap: 3 egg muffins, a bagel and 250 mL orange juice.'],
-   [M(9,30),'water','Fill your 1 L bottle','Finish it by lunch.'],
-   [M(10,30),'food','Mid-morning snack','2 slices whole-grain toast with 2 tbsp peanut butter and a banana.'],
-   [M(12,15),'food','Lunch','Turkey pasta with a side salad, or a chicken burrito bowl.'],
-   [M(12,15),'water','500 mL with lunch',''],
-   [M(12,45),'plan','Pack your day bag','Pre-practice snack, refilled bottle and hockey bag. You go straight from class to the rink.'],
-   ...WMWAFT,
-   ...BEDSNACK('1¼ cups cottage cheese with berries.','Swap: 300 g Greek yogurt with 1 tbsp peanut butter.')]};
-const WTTAFT=[
-   [M(13),'plan','CS 100, 1:00 to 2:15',''],
-   [M(14,20),'water','Pee check','Pale like lemonade is good. Dark? Drink 300 to 450 mL now.'],
-   [M(15),'food','Pre-practice snack','4 Medjool dates and 250 mL milk, or a bagel with jam and a banana.'],
-   [M(15),'water','500 mL water','Leave for the rink with a full bottle.'],
-   ...ICE_PRACTICE,...SUPPER,
-   ...BEDSNACK('300 g Greek yogurt with 1 tbsp peanut butter and ½ cup berries.','Swap: 1¼ cups cottage cheese with berries.')];
-T.wTue={name:'Classes + practice',short:'Practice',col:'--food',wake:M(7,30),early:M(21,30),
-  stats:['~3,900','~200 g','4.5–5.5 L'],carbs:'~560 g',
-  rows:[...wake(M(7,30)),
-   [M(8),'food','Breakfast','2 eggs and ½ cup egg whites scrambled, 2 slices whole-grain toast with jam, 250 mL orange juice.'],
-   [M(9,30),'plan','Pack lunch','2 chicken and hummus wraps and an apple. Fill your 1 L bottle.'],
-   [M(10,15),'food','Snack before class','1 apple and 1 cheese string.'],
-   [M(10,30),'plan','MATH 102, 10:30 to 11:20','Lab right after, 11:30 to 12:20.'],
-   [M(12,25),'food','Lunch between lab and CS','Your packed wraps and apple. You have 35 minutes.'],
-   [M(12,25),'water','500 mL with lunch',''],
-   ...WTTAFT]};
-T.wThu={name:'Classes + practice',short:'Practice',col:'--food',wake:M(7,30),early:M(21,30),
-  stats:['~3,900','~200 g','4.5–5.5 L'],carbs:'~560 g',
-  rows:[...wake(M(7,30)),
-   [M(8),'food','Breakfast','Greek yogurt parfait: 175 g high-protein yogurt, ¾ cup granola, 1 banana. Plus 2 hard-boiled eggs.','Swap: 3 whole-grain waffles, maple syrup, Greek yogurt and berries.'],
-   [M(9,30),'water','Fill your 1 L bottle','Finish it by lunch.'],
-   [M(10,30),'plan','MATH 102, 10:30 to 11:20',''],
-   [M(11,30),'food','Lunch','Turkey pasta with a side salad, or a chicken burrito bowl.'],
-   [M(11,30),'water','500 mL with lunch',''],
-   ...WTTAFT]};
-T.homegameW=Object.assign({},T.homegame,{rows:T.homegame.rows.flatMap(r=>
-  r[0]===M(12,30)?[[M(12),...r.slice(1)]]:
-  r[0]===M(13,30)&&r[1]==='sleep'?[[M(12,40),'sleep','Nap 20 minutes','Before ECON 100. Set an alarm.'],[M(13,30),'plan','ECON 100, 1:30 to 2:20','Head home right after for the pre-game meal.']]:[r])});
-T.flyout={name:'Fly to Florida',short:'Fly',col:'--trip',wake:M(7,30),early:M(23),
-  stats:['~3,100','~180 g','3.5–4 L'],carbs:'~350 g',
-  rows:[...wake(M(7,30)),
-   [M(8),'food','Breakfast at home','3 eggs, 2 slices toast, an orange. Start the day full.'],
-   [M(9),'plan','Pack a snack bag','2 granola bars, an apple, a bag of unsalted almonds, an empty 1 L bottle.'],
-   [M(9),'water','Drink 500 mL before you leave',''],
-   [M(11),'water','Fill your bottle past security','Planes are dry. About 250 mL for every hour in the air.'],
-   [M(12,30),'food','Airport lunch','A wrap, sandwich, rice bowl or sushi with a protein. Skip the fried-food court.'],
-   [M(16),'food','Snack','Granola bar and fruit from your bag.'],
-   [M(19),'food','Supper in Florida','Protein, a starch and vegetables. Local time is 1 hour ahead.'],
-   ...BEDSNACK('Glass of milk or a yogurt if you are hungry.')]};
-T.flyhome={name:'Fly home',short:'Fly',col:'--trip',wake:M(8),early:M(24,30),
-  stats:['~3,100','~180 g','3.5–4 L'],carbs:'~350 g',
+   [M(12,30),'food','Lunch','m:tripLunch','Grilled chicken, a rice bowl or a wrap. Skip the fries-only meal.'],
+   [M(15,30),'food','Snack','m:barFruit','One park treat is fine.'],
+   [M(18,30),'food','Supper','m:tripSupper','Milk or water instead of pop.']]},
+ flyhome:{name:'Fly home',short:'Fly',col:'--trip',wake:M(8),early:M(24,30),water:'3.5–4 L',target:'2,300–2,800',
   rows:[...wake(M(8),'Florida time.'),
-   [M(8,30),'food','Big breakfast','Eggs, oatmeal or toast, fruit, yogurt.'],
+   [M(8,30),'food','Big breakfast','m:buffetBreak'],
    [M(9),'water','Fill your bottle','About 250 mL for every hour in the air.'],
-   [M(9,30),'plan','Pack a snack bag','2 granola bars, fruit, unsalted almonds.'],
-   [M(12,30),'food','Lunch','A wrap, sandwich, rice bowl or sushi with a protein.'],
-   [M(16),'food','Snack','Granola bar and fruit.'],
-   [M(19),'food','Supper','Airport or plane: the most protein you can find, plus a starch.'],
-   [M(23,30),'food','Home: small snack if hungry','Glass of milk or a yogurt. Practice is tomorrow at 4:00.']]};
-T.roadgame5={name:'Road game (5 p.m.)',short:'Road 5pm',col:'--gold',wake:M(8),early:M(23,30),game:true,
-  stats:['~3,850','~185 g','5–6 L'],carbs:'~610 g',
+   [M(12,30),'food','Lunch','m:airport'],
+   [M(16),'food','Snack','m:barFruit'],
+   [M(19),'food','Supper','m:airport','Airport or plane: the most protein you can find, plus a starch.'],
+   [M(23,30),'food','Home: small snack if hungry','m:milkSmall','Practice is tomorrow at 4:00.']]},
+ practice:null, practiceT:null,
+ wMon:null, wTue:null, wLiftWed:null, wThu:null,
+ travelJ:{name:'Travel day',short:'Travel',col:'--sleep',wake:M(7,30),early:M(22),water:'4.5–5 L',target:'3,000–3,300',
+  rows:[...wake(M(7,30)),
+   [M(8),'food','Breakfast','m:eggMuffins'],
+   [M(9,30),'train','Skate 9:30 to 10:00','Sip water.'],
+   [M(10,5),'food','Right after: chocolate milk','m:chocMilk'],
+   [M(10,30),'plan','Leave for Calgary at 10:30','Pack: 2 chicken wraps, 2 bagels, 2 pieces of fruit, unsalted trail mix, granola bars, sports drink powder, a full 1 L bottle.'],
+   [M(12,30),'food','Lunch on the road','m:wraps'],
+   [M(12,30),'water','About 500 mL every 2 hours of travel','Buses dry you out.'],
+   [M(15,30),'food','Afternoon snack','m:bagelJamB'],
+   [M(18,30),'food','Supper out','m:teamMeal','Game tomorrow, so take the extra bread or rice.'],
+   ...BEDS('bedGreek')]},
+ roadgameNI:{name:'Road game day',short:'Road',col:'--gold',wake:M(7,30),early:M(23,30),game:true,water:'5–6 L',target:'3,700–4,000',
+  rows:[...wake(M(7,30)),
+   [M(8),'food','Team breakfast','m:hotelBreak'],
+   [M(9),'water','Fill your 1 L bottle',''],
+   [M(12,30),'food','Lunch','m:bowlBig','Team meal works too: rice or pasta with chicken, bread, fruit, milk.'],
+   [M(13,30),'sleep','Nap 20 to 30 minutes','Set an alarm.'],
+   [M(15,30),'food','Pre-game meal','m:pregamePasta'],
+   [M(15,30),'water','500 to 600 mL',''],
+   ...GAMEBLOCK(M(19),'Game 7:00'),
+   [M(22,30),'food','Recovery meal','m:recovery','If it is pizza, have 2 slices plus milk.']]},
+ roadgame5:{name:'Road game (5 p.m.)',short:'Road 5pm',col:'--gold',wake:M(8),early:M(23,30),game:true,water:'5–6 L',target:'3,600–3,900',
   rows:[...wake(M(8)),
-   [M(8,30),'food','Big breakfast','Team or hotel breakfast: eggs, oatmeal, toast, fruit, yogurt, juice.'],
+   [M(8,30),'food','Big breakfast','m:hotelBreak'],
    [M(9,30),'water','Fill your 1 L bottle',''],
-   [M(11),'food','Snack','Yogurt and fruit, or a bagel with peanut butter.'],
-   [M(13,30),'food','Pre-game meal','2 cups rice or pasta, 100 g chicken, cooked vegetables, a banana, juice.'],
+   [M(11),'food','Snack','m:bagelJamB'],
+   [M(13,30),'food','Pre-game meal','m:pregameRice'],
    [M(13,30),'water','500 to 600 mL',''],
    [M(14,15),'sleep','Nap 20 to 30 minutes','Set an alarm.'],
    ...GAMEBLOCK(M(17),'Game 5:00'),
-   [M(20,30),'food','Recovery supper','Team meal: protein, starch, vegetables, milk.'],
-   [M(21,15),'plan','Travel home','Refill your bottle. Snack on a sandwich, yogurt or fruit. About 500 mL every 2 hours.']]};
+   [M(20,30),'food','Recovery supper','m:teamMeal'],
+   [M(21,15),'plan','Travel home','Refill your bottle. About 500 mL every 2 hours.']]},
+ homegameW:{name:'Home game day',short:'Home game',col:'--game',wake:M(7,30),early:M(24),game:true,water:'5–6 L',target:'3,700–4,000',
+  rows:[...wake(M(7,30)),
+   [M(8),'food','Breakfast','m:eggMuffins','Plus a banana.'],
+   [M(10),'train','Morning ice 10:00','Sip water.'],
+   [M(10,50),'food','Right after: chocolate milk','m:chocMilk'],
+   [M(12),'food','Lunch','m:teri'],
+   [M(12),'water','500 mL with lunch',''],
+   [M(12,40),'sleep','Nap 20 minutes','Before ECON 100. Set an alarm.'],
+   [M(13,30),'plan','ECON 100, 1:30 to 2:20','Head home right after for the pre-game meal.'],
+   [M(15,30),'food','Pre-game meal','m:pregamePasta','Mom has it ready at 3:30.'],
+   [M(15,30),'water','500 to 600 mL',''],
+   ...GAMEBLOCK(M(19),'Game 7:00 at the Co-operators Centre'),
+   [M(22,30),'food','Recovery meal at home','m:recovery']]},
+ homegame5:{name:'Home game day (5 p.m.)',short:'Home 5pm',col:'--game',wake:M(8,30),early:M(22,30),game:true,water:'5–6 L',target:'3,600–3,900',
+  rows:[...wake(M(8,30)),
+   [M(9),'food','Breakfast','m:eggMuffins'],
+   [M(10),'water','Fill your 1 L bottle',''],
+   [M(11),'food','Snack','m:toastPB'],
+   [M(13,30),'food','Pre-game meal','m:pregameRice'],
+   [M(13,30),'water','500 to 600 mL',''],
+   [M(14,15),'sleep','Nap 20 to 30 minutes','Set an alarm.'],
+   ...GAMEBLOCK(M(17),'Game 5:00 at the Co-operators Centre'),
+   [M(20,30),'food','Supper (Mom)','m:supperT','Finish by 9:00 so it settles before bed.']]}
+};
 
-/* ---------- calendar (from the Cougars Oct 12 to Dec 6 calendar) ---------- */
+// Finals practice days (4:15 to 5:15)
+const finalsBase=wo=>({name:'Finals practice day',short:'Finals',col:'--food',wake:M(8),early:M(21,30),water:'4–5 L',target:'3,100–3,300',
+  rows:[...wake(M(8)),
+   [M(8,30),'food','Breakfast','m:parfait','Swap: overnight oats jar.'],
+   [M(9,15),'plan','Study block','Work in 50-minute blocks with 10-minute breaks. Drink some water every break.'],
+   [M(9,15),'water','Fill your 1 L bottle','Finish it by lunch.'],
+   [M(11),'food','Mid-morning snack','m:appleCS'],
+   [M(13),'food','Lunch','m:bowl','Swap: teriyaki chicken bowl.'],
+   [M(13),'water','500 mL with lunch',''],
+   ...practiceTail({start:M(16,15),end:M(17,15),wo}),
+   [M(19,30),'plan','Evening study','Wrap up by 10 p.m. Sleep helps you remember what you studied.'],
+   ...BEDS()]});
+T.finalsprac=finalsBase(null); T.finalspracT=finalsBase('tue'); T.finalspracH=finalsBase('thu');
+// Practice days with no classes
+const pracBase=wo=>({name:'Practice day',short:'Practice',col:'--food',wake:M(8),early:M(21,30),water:'4.5–5.5 L',target:'3,100–3,300',
+  rows:[...wake(M(8)),
+   [M(8,30),'food','Breakfast','m:parfait','Swap: 3 waffles with syrup, Greek yogurt and berries.'],
+   [M(9,30),'water','Fill your 1 L bottle','Finish it by lunch.'],
+   [M(11),'food','Mid-morning snack','m:appleCS'],
+   [M(12,45),'food','Lunch','m:bowl','Swap: teriyaki chicken bowl.'],
+   [M(12,45),'water','500 mL with lunch',''],
+   ...practiceTail({start:M(16),end:M(17,45),wo}),
+   ...BEDS()]});
+T.practice=pracBase(null); T.practiceT=pracBase('tue');
+// Winter term class days
+const WPACK=[M(9,30),'plan','Pack your day bag','Lunch, pre-practice snack, 1 L bottle and hockey bag. You go straight from class to the rink.'];
+const MWPRE=[
+ [M(13,30),'plan','ECON 100, 1:30 to 2:20','Bottle on the desk.'],
+ [M(14,20),'food','Pre-practice snack (between classes)','m:bagelJam','Eat it on the walk to your next class.'],
+ [M(14,20),'water','Refill your bottle','Finish 500 mL by 3:45.'],
+ [M(14,30),'plan','BUS 210, 2:30 to 3:45','Leave at 3:45 sharp for the rink.']];
+T.wLiftMon={name:'Lift + classes + practice',short:'Lift',col:'--train',wake:M(6),early:M(21,30),water:'5–6 L',target:'3,200–3,500',
+  rows:[...wake(M(6)),
+   [M(6,15),'food','Pre-lift snack','m:prelift','No appetite? 500 mL chocolate milk instead.'],
+   [M(7),'train','Team training 7:00 to 8:00','Sip 500 to 750 mL water through the session.'],
+   [M(8,30),'food','Breakfast at home','m:oats','Swap: 3 egg muffins, a bagel and orange juice.'],
+   WPACK,
+   [M(10,30),'plan','MATH 102, 10:30 to 11:20',''],
+   [M(11,45),'food','Lunch','m:bowl','Swap: 2 chicken wraps with an apple.'],
+   [M(11,45),'water','500 mL with lunch',''],
+   ...practiceTail({start:M(16),end:M(17,45),pre:MWPRE}),
+   ...BEDS()]};
+T.wMon=Object.assign({},T.wLiftMon,{name:'Classes + practice',short:'Practice',col:'--food',wake:M(8),water:'4.5–5.5 L',target:'3,100–3,300',
+  rows:[...wake(M(8)),[M(8,30),'food','Breakfast','m:parfait','Swap: overnight oats jar.'],[M(10,15),'food','Snack before class','m:appleCS'],...T.wLiftMon.rows.filter(r=>typeof r[0]==='string'||r[0]>=M(9,30))]});
+T.wLiftWed={name:'Lift + classes + practice',short:'Lift',col:'--train',wake:M(6),early:M(21,30),water:'5–6 L',target:'3,200–3,500',
+  rows:[...wake(M(6)),
+   [M(6,15),'food','Pre-lift snack','m:prelift','No appetite? 500 mL chocolate milk instead.'],
+   [M(7),'train','Team training 7:00 to 8:00','Sip 500 to 750 mL water through the session.'],
+   [M(8,30),'food','Breakfast at home','m:oats','Swap: 3 egg muffins, a bagel and orange juice.'],
+   [M(9,30),'water','Fill your 1 L bottle','Finish it by lunch.'],
+   [M(12,15),'food','Lunch','m:teri','Swap: salsa chicken bowl.'],
+   [M(12,15),'water','500 mL with lunch',''],
+   [M(12,45),'plan','Pack your day bag','Pre-practice snack, refilled bottle and hockey bag. You go straight from class to the rink.'],
+   ...practiceTail({start:M(16),end:M(17,45),pre:MWPRE}),
+   ...BEDS()]};
+const TTPRE=[
+ [M(13),'plan','CS 100, 1:00 to 2:15',''],
+ [M(14,20),'water','Pee check','Pale like lemonade is good. Dark? Drink 300 to 450 mL now.'],
+ [M(15),'food','Pre-practice snack','m:bagelJam','Swap: a banana and 250 mL milk.'],
+ [M(15),'water','500 mL water','Leave for the rink with a full bottle.']];
+T.wTue={name:'Classes + practice',short:'Practice',col:'--food',wake:M(7,30),early:M(21,30),water:'4.5–5.5 L',target:'3,100–3,300',
+  rows:[...wake(M(7,30)),
+   [M(8),'food','Breakfast','m:eggsToast'],
+   [M(9,30),'plan','Pack lunch','2 chicken wraps and an apple. Fill your 1 L bottle.'],
+   [M(10,15),'food','Snack before class','m:appleCS'],
+   [M(10,30),'plan','MATH 102, 10:30 to 11:20','Lab right after, 11:30 to 12:20.'],
+   [M(12,25),'food','Lunch between lab and CS','m:wraps','You have 35 minutes.'],
+   [M(12,25),'water','500 mL with lunch',''],
+   ...practiceTail({start:M(16),end:M(17,45),wo:'tue',pre:TTPRE}),
+   ...BEDS()]};
+T.wThu={name:'Classes + practice',short:'Practice',col:'--food',wake:M(7,30),early:M(21,30),water:'4.5–5.5 L',target:'3,100–3,300',
+  rows:[...wake(M(7,30)),
+   [M(8),'food','Breakfast','m:parfait','Swap: 3 waffles with syrup, Greek yogurt and berries.'],
+   [M(9,30),'water','Fill your 1 L bottle','Finish it by lunch.'],
+   [M(10,15),'food','Snack before class','m:appleCS'],
+   [M(10,30),'plan','MATH 102, 10:30 to 11:20',''],
+   [M(11,30),'food','Lunch','m:bowl','Swap: teriyaki chicken bowl.'],
+   [M(11,30),'water','500 mL with lunch',''],
+   ...practiceTail({start:M(16),end:M(17,45),wo:'thu',pre:TTPRE}),
+   ...BEDS()]};
+
+// Resolve meals into text and macros, and total each day.
+const sumMeal=items=>items.reduce((a,[f,q])=>{const v=F[f];if(!v)throw new Error('Unknown food '+f);return a.map((x,i)=>x+v[i]*q)},[0,0,0,0,0]);
+for(const t of Object.values(T)){
+  t.rows=t.rows.map(r=>{
+    if(typeof r[3]==='string'&&r[3].startsWith('m:')){const m=MEALS[r[3].slice(2)];if(!m)throw new Error('Unknown meal '+r[3]);
+      return [r[0],r[1],r[2],m[0],r[4]||'',sumMeal(m[1]).map(Math.round)]}
+    return r});
+  t.tot=[0,0,0,0,0];t.rows.forEach(r=>{if(r[5])r[5].forEach((v,i)=>t.tot[i]+=v)});
+}
+
+/* ---------- calendar (Cougars Dec 1 to Jan 17 calendar, finals and winter term) ---------- */
 const CAL={
-'2026-10-19':['practice',['Class 10:00 to 12:45','Practice 4:00 to 5:45 (Co-op)','No team training']],
-'2026-10-20':['tuesday',['Practice 4:00 to 5:45','Night class 7:00 to 9:45']],
-'2026-10-21':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
-'2026-10-22':['practice',['Practice 4:00 to 5:45']],
-'2026-10-23':['homegame',['Morning ice 10:00','vs Huskies 7:00 p.m., Co-operators Centre']],
-'2026-10-24':['daytrip',['Bus loads 12:30','@ Huskies 7:00 p.m., Merlis Belsher Place, Saskatoon']],
-'2026-10-25':['cubs',['Cougar Cubs 10:30 to 12:15']],
-'2026-10-26':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
-'2026-10-27':['tuesday',['Practice 4:00 to 5:45','Night class 7:00 to 9:45']],
-'2026-10-28':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
-'2026-10-29':['practice',['Practice 4:00 to 5:45']],
-'2026-10-30':['off',['Bye weekend']],
-'2026-10-31':['off',['Bye weekend']],
-'2026-11-01':['cubs',['Cougar Cubs 10:30 to 12:15']],
-'2026-11-02':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
-'2026-11-03':['tuesday',['Practice 4:00 to 5:45','Night class 7:00 to 9:45']],
-'2026-11-04':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
-'2026-11-05':['practice',['Practice 4:00 to 5:45']],
-'2026-11-06':['homegame',['Morning ice 10:00','vs Bisons 7:00 p.m., Co-operators Centre']],
-'2026-11-07':['daytrip',['Bus loads 12:30','@ Bisons 7:00 p.m., Virden, MB']],
-'2026-11-08':['cubs',['Cougar Cubs 10:30 to 12:15']],
-'2026-11-09':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
-'2026-11-10':['tuesday',['Practice 4:00 to 5:45','Night class 7:00 to 9:45']],
-'2026-11-11':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
-'2026-11-12':['travel',['Practice 10:00 to 10:30','Bus 11:00 to the airport','Trip to TWU (Langley, BC)']],
-'2026-11-13':['roadgame',['Morning ice 10:00 to 10:45','@ TWU 7:00 p.m., Langley']],
-'2026-11-14':['roadgame3',['@ TWU 3:00 p.m., Langley']],
-'2026-11-15':['off',['Day off']],
-'2026-11-16':['practice',['Class 10:00 to 12:45','Practice 4:00 to 5:45','No team training']],
-'2026-11-17':['tuesday',['Practice 4:00 to 5:45','Night class 7:00 to 9:45']],
-'2026-11-18':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
-'2026-11-19':['practice',['Practice 4:00 to 5:45']],
-'2026-11-20':['homegameNI',['vs UBC 7:00 p.m., Co-operators Centre']],
-'2026-11-21':['homegame5',['vs UBC 5:00 p.m., Co-operators Centre']],
-'2026-11-22':['cubs',['Cougar Cubs 10:30 to 12:15']],
-'2026-11-23':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
-'2026-11-24':['tuesday',['Practice 4:00 to 5:45','Night class 7:00 to 9:45']],
-'2026-11-25':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
-'2026-11-26':['travel',['Practice 10:00 to 10:30','Bus 11:00','Trip to MacEwan (Edmonton)']],
-'2026-11-27':['roadgameNI',['@ MacEwan 7:00 p.m., Rogers Place']],
-'2026-11-28':['roadgame3',['@ MacEwan 3:00 p.m., Rogers Place']],
-'2026-11-29':['off',['Day off']],
-'2026-11-30':['practice',['Class 10:00 to 12:45','Practice 4:00 to 5:45','No team training']],
-'2026-12-01':['tuesday',['Practice 4:00 to 5:45','Night class 7:00 to 9:45']],
-'2026-12-02':['lift',['Team training 7:00 to 8:00','Class 10:00 to 12:45','Practice 4:00 to 5:45']],
-'2026-12-03':['practice',['Practice 4:00 to 5:45']],
-'2026-12-04':['homegame',['Morning ice 10:00','vs Huskies 7:00 p.m., Co-operators Centre']],
-'2026-12-05':['daytrip',['Bus loads 12:30','@ Huskies 7:00 p.m., Merlis Belsher Place, Saskatoon']],
-'2026-12-06':['cubs',['Cougar Cubs 10:30 to 12:15']],
 '2026-12-07':['finalsprac',['Practice 4:15 to 5:15 (finals schedule)']],
-'2026-12-08':['finalsprac',['Practice 4:15 to 5:15']],
+'2026-12-08':['finalspracT',['Practice 4:15 to 5:15','Rink gym after practice']],
 '2026-12-09':['finalsprac',['Practice 4:15 to 5:15','Open training 7–9, 12–2, 5–7 (optional)']],
-'2026-12-10':['finalsprac',['Practice 4:15 to 5:15']],
+'2026-12-10':['finalspracH',['Practice 4:15 to 5:15','Rink gym after practice']],
 '2026-12-11':['study',['No ice','Business 100 final tomorrow at 9:00']],
 '2026-12-12':['examam',['Business 100 final 9:00 to 11:00 a.m.']],
-'2026-12-13':['cubs',['Cougar Cubs 10:30 to 12:15','Sociology 100 final Tuesday at 7:00 p.m.']],
+'2026-12-13':['cubs',['Cougar Cubs 10:30 to 12:15','Sunday session','Sociology 100 final Tuesday at 7:00 p.m.']],
 '2026-12-14':['finalsprac',['Practice 4:15 to 5:15','Open training 7–9, 12–2, 5–7 (optional)']],
 '2026-12-15':['finalsnight',['Practice 4:15 to 5:15','Sociology 100 final 7:00 to 10:00 p.m.']],
 '2026-12-16':['finalsprac',['Practice 4:15 to 5:15','Open training 7–9, 12–2, 5–7 (optional)']],
-'2026-12-17':['finalsprac',['Last practice of 2026, 4:15 to 5:15']],
+'2026-12-17':['finalspracH',['Last practice of 2026, 4:15 to 5:15','Rink gym after practice']],
 '2026-12-18':['study',['No ice','English 100 final tomorrow at 2:00']],
 '2026-12-19':['exampm',['English 100 final 2:00 to 5:00 p.m.','Last final']],
-'2026-12-20':['break',['Holiday break']],
+'2026-12-20':['break',['Holiday break','Sunday session']],
 '2026-12-21':['flyout',['Fly to Florida']],
 '2026-12-22':['trip',['Cruise leaves Florida']],
 '2026-12-23':['trip',['Cruise']],'2026-12-24':['trip',['Cruise']],'2026-12-25':['trip',['Cruise','Christmas Day']],
@@ -848,24 +965,24 @@ const CAL={
 '2027-01-02':['practice',['Return to practice 4:00 to 5:45 (C6)']],
 '2027-01-03':['cubsprac',['Cougar Cubs 10:30 to 12:15','Practice 4:00 to 5:45 (C1)']],
 '2027-01-04':['lift',['Team training 7:00 to 8:00','Practice 4:00 to 5:45 (C1)']],
-'2027-01-05':['practice',['Practice 4:00 to 5:45 (C1)','Classes start tomorrow']],
+'2027-01-05':['practiceT',['Practice 4:00 to 5:45 (C1)','Rink gym after practice','Classes start tomorrow']],
 '2027-01-06':['wLiftWed',['Team training 7:00 to 8:00','Classes start: ECON 100 1:30, BUS 210 2:30','Practice 4:00 to 5:45 (C1)']],
 '2027-01-07':['travelJ',['Skate 9:30 to 10:00','Leave for MRU (Calgary) 10:30','Missing MATH 102 and CS 100']],
 '2027-01-08':['roadgameNI',['@ MRU 7:00 p.m., Calgary','Missing ECON 100']],
 '2027-01-09':['roadgame5',['@ MRU 5:00 p.m., Calgary']],
-'2027-01-10':['off',['Day off']],
+'2027-01-10':['off',['Day off','Sunday session (easy after two games)']],
 '2027-01-11':['wMon',['MATH 102 10:30, ECON 100 1:30, BUS 210 2:30','Practice 4:00 to 5:45 (C6)','No team training']],
-'2027-01-12':['wTue',['MATH 102 10:30, lab 11:30, CS 100 1:00','Practice 4:00 to 5:45 (C6)']],
+'2027-01-12':['wTue',['MATH 102 10:30, lab 11:30, CS 100 1:00','Practice 4:00 to 5:45 (C6)','Rink gym after practice']],
 '2027-01-13':['wLiftWed',['Team training 7:00 to 8:00','ECON 100 1:30, BUS 210 2:30','Practice 4:00 to 5:45 (C6)']],
-'2027-01-14':['wThu',['MATH 102 10:30, CS 100 1:00','Practice 4:00 to 5:45 (C6)']],
+'2027-01-14':['wThu',['MATH 102 10:30, CS 100 1:00','Practice 4:00 to 5:45 (C6)','Rink gym after practice (light)']],
 '2027-01-15':['homegameW',['Morning ice 10:00','ECON 100 1:30 to 2:20','vs Manitoba 7:00 p.m., Co-operators Centre']],
 '2027-01-16':['homegame5',['vs Manitoba 5:00 p.m., Co-operators Centre']],
-'2027-01-17':['cubs',['Cougar Cubs 10:30 to 12:15']]
+'2027-01-17':['cubs',['Cougar Cubs 10:30 to 12:15','Sunday session (easy after two games)']]
 };
-const TZ={'2026-11-12':'Langley is 2 hours behind Regina. Eat and sleep on local time.','2026-11-13':'Times are Langley (Pacific) time, 2 hours behind Regina.','2026-11-14':'Times are Langley (Pacific) time, 2 hours behind Regina.','2026-11-26':'Edmonton is 1 hour behind Regina. Eat and sleep on local time.','2026-11-27':'Times are Edmonton time, 1 hour behind Regina.','2026-11-28':'Times are Edmonton time, 1 hour behind Regina.'};
+const TZ={};
 for(let d=22;d<=31;d++)TZ['2026-12-'+d]='Florida and the Bahamas are 1 hour ahead of Regina. Times are local.';
 for(const d of ['07','08','09'])TZ['2027-01-'+d]='Calgary is 1 hour behind Regina. Times are local.';
-const START='2026-10-19', END='2027-01-17';
+const START='2026-12-07', END='2027-01-17';
 
 /* ---------- date helpers ---------- */
 const pad=n=>String(n).padStart(2,'0');
@@ -914,30 +1031,35 @@ function renderDay(){
   document.getElementById('dType').textContent=t.name;
   document.getElementById('dEvents').innerHTML=(CAL[k]?CAL[k][1]:[]).map(e=>'<span class="ev">'+e+'</span>').join('');
   const s=bedFor(k);
-  document.getElementById('dStats').innerHTML=
-   [['Calories',t.stats[0]],['Protein',t.stats[1]],['Water',t.stats[2]],['Lights out',fmt(s.bed>=1440?s.bed-1440:s.bed).replace(' ',' ')]]
-   .map(([a,b])=>'<div class="stat"><div class="k">'+a+'</div><div class="v">'+b+'</div></div>').join('');
+  document.getElementById('dSleep').textContent='Lights out '+fmt(s.bed)+', up at '+fmt(s.nextWake)+' ('+hm(s.sleep)+' in bed).';
   // callouts
   const c=[];
   const prev=bedFor(addDays(k,-1));
   if(k>START&&prev.sleep<M(8)) c.push('<b>Short night ('+hm(prev.sleep)+').</b> Take a 20 to 30 minute nap between 1 and 4 p.m. if your schedule allows.');
-  if(!t.game&&isGame(addDays(k,1))) c.push('<b>Game tomorrow.</b> Add 1 extra cup of rice or pasta at lunch and a slice of toast with honey before bed. Keep the water going all day.');
+  if(!t.game&&isGame(addDays(k,1))) c.push('<b>Game tomorrow.</b> No deficit today: add 1 extra cup of rice at lunch and a slice of toast with honey with your last food. Keep the water going all day.');
   if(TZ[k]) c.push('<b>Time zone.</b> '+TZ[k]);
   if(['examam','exampm','finalsnight'].includes(ty)) c.push('<b>Exam day.</b> Eat food you know, sip water, and skip energy drinks.');
-  if(CAL[k]&&CAL[k][1][0]==='Bye weekend') c.push('<b>Bye weekend.</b> Catch up on sleep, keep protein high, and get ahead on food prep.');
   if(s.sleep<M(8)) c.push('<b>Tonight is short</b> ('+hm(s.sleep)+' before a '+fmt(s.nextWake)+' wake-up). Get to bed as fast as you can and plan a nap tomorrow.');
   document.getElementById('dCallouts').innerHTML=c.map(x=>'<div class="callout">'+x+'</div>').join('');
   // timeline
   const isSun=parse(k).getDay()===0;
-  let rows=t.rows.filter(r=>!(r[4]==='sun'&&!isSun)).map(r=>{let tm=r[0];if(typeof tm==='string'){tm=s.bed-Number(tm.split('-')[1])}return {tm,k:r[1],h:r[2],d:r[3],a:r[4]==='sun'?'':r[4]}});
+  let rows=t.rows.filter(r=>!(r[4]==='sun'&&!isSun)).map(r=>{let tm=r[0];if(typeof tm==='string'){tm=s.bed-Number(tm.split('-')[1])}return {tm,k:r[1],h:r[2],d:r[3],a:r[4]==='sun'?'':r[4],m:r[5]}});
   const bedTxt=s.bed>=M(25)?'Lights out as soon as you get home':'Lights out';
   rows.push({tm:s.bed-30,k:'sleep',h:'Screens off',d:'Phone on the charger. Dim the lights.'});
   rows.push({tm:s.bed,k:'sleep',h:bedTxt,d:'Wake-up tomorrow: '+fmt(s.nextWake)+'. That is '+hm(s.sleep)+' in bed.'});
   rows.sort((a,b)=>a.tm-b.tm);
+  // drop the last-food snack when supper is too close to it
+  const ls=rows.find(r=>r.h==='Last food of the day');
+  if(ls){const prevFood=Math.max(...rows.filter(r=>r.m&&r!==ls&&r.tm<=ls.tm).map(r=>r.tm),-1e9);if(ls.tm-prevFood<90)rows=rows.filter(r=>r!==ls)}
+  const tt=[0,0,0,0,0];rows.forEach(r=>{if(r.m)r.m.forEach((v,i)=>tt[i]+=v)});
+  const n=x=>Math.round(x).toLocaleString('en-CA');
+  document.getElementById('dStats').innerHTML=
+   [['Calories',n(tt[0]),'Target '+t.target],['Protein',n(tt[1])+' g',''],['Carbs',n(tt[2])+' g',''],['Fat',n(tt[3])+' g',''],['Fibre',n(tt[4])+' g','Aim 35 to 45'],['Water',t.water,'']]
+   .map(([a,b,c])=>'<div class="stat"><div class="k">'+a+'</div><div class="v">'+b+'</div>'+(c?'<div class="t">'+c+'</div>':'')+'</div>').join('');
   const tl=document.getElementById('timeline');
   tl.innerHTML=rows.filter(r=>filt==='all'||r.k===filt||false).map(r=>
    '<li class="k-'+r.k+'"><span class="tm">'+fmtShort(r.tm)+'</span><span class="tag">'+KINDS[r.k]+'</span><span class="rh">'+r.h+'</span>'+
-   (r.d?'<div class="rd">'+r.d+'</div>':'')+(r.a?'<div class="ra">'+r.a+'</div>':'')+'</li>').join('');
+   (r.d?'<div class="rd">'+r.d+'</div>':'')+(r.m?'<div class="mac">'+r.m[0]+' kcal · '+r.m[1]+' g protein · '+r.m[2]+' g carbs · '+r.m[3]+' g fat · '+r.m[4]+' g fibre</div>':'')+(r.a?'<div class="ra">'+r.a+'</div>':'')+'</li>').join('');
 }
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;
   document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));renderDay()});
@@ -945,7 +1067,7 @@ document.getElementById('prevWk').onclick=()=>{sel=clampKey(addDays(weekStart(se
 document.getElementById('nextWk').onclick=()=>{let n=addDays(weekStart(sel),7);sel=clampKey(n);renderAll()};
 
 /* ---------- season grid ---------- */
-const LEG=[['lift','Lift + practice'],['practice','Practice'],['tuesday','Practice + night class'],['homegame','Home game'],['daytrip','Road game'],['travel','Travel day'],['cubs','Cougar Cubs'],['study','Study or exam'],['trip','Florida trip'],['off','Off or break']];
+const LEG=[['wLiftWed','Lift + practice'],['wTue','Practice'],['finalsnight','Finals or study'],['homegameW','Home game'],['roadgameNI','Road game'],['travelJ','Travel day'],['cubs','Cougar Cubs'],['trip','Florida trip'],['off','Off or break']];
 function renderSeason(){
   document.getElementById('legend').innerHTML=LEG.map(([t,l])=>'<span><i style="background:var('+T[t].col+')"></i>'+l+'</span>').join('');
   const g=document.getElementById('seasonGrid');
@@ -959,97 +1081,108 @@ function renderSeason(){
 
 /* ---------- targets table ---------- */
 function renderTargets(){
-  const list=[['lift','Lift + practice (most Mon and Wed)'],['practice','Practice only (Thu, some Mon)'],['tuesday','Practice + night class (Tue)'],['travel','Travel day (Thu before road trips)'],['homegame','Game day (7 p.m.)'],['homegame5','Game day (3 or 5 p.m.)'],['cubs','Cougar Cubs Sunday'],['finalsprac','Finals practice (Dec 7 to 17)'],['study','Study or exam day'],['trip','Florida trip'],['off','Off or break day']];
-  document.getElementById('targetsBody').innerHTML=list.map(([t,l])=>'<tr><td>'+l+'</td><td>'+T[t].stats[0]+'</td><td>'+T[t].stats[1]+'</td><td>'+T[t].carbs+'</td><td>'+T[t].stats[2]+'</td></tr>').join('');
+  const list=[['wLiftWed','Lift + classes + practice (Mon, Wed)'],['wTue','Classes + practice (Tue, Thu)'],['finalsprac','Finals practice day'],['travelJ','Travel day'],['homegameW','Game day (7 p.m.)'],['homegame5','Game day (5 p.m.)'],['cubs','Cougar Cubs Sunday'],['study','Study or exam day'],['off','Off or break day'],['trip','Florida trip day']];
+  document.getElementById('targetsBody').innerHTML=list.map(([k,l])=>{const t=T[k],x=t.tot.map(Math.round);return '<tr><td>'+l+'</td><td>'+t.target+'</td><td>'+x[0].toLocaleString('en-CA')+'</td><td>'+x[1]+' g</td><td>'+x[2]+' g</td><td>'+x[3]+' g</td><td>'+x[4]+' g</td><td>'+t.water+'</td></tr>'}).join('');
 }
 
 /* ---------- mom table ---------- */
 function renderMom(){
   const r=[
-   ['Finals practice days: Dec 7 to 10, 14, 16, 17','Practice ends at 5:15, so supper around 6:00 works. Training-day plate.'],
+   ['Finals practice days: Dec 7 to 10, 14, 16, 17','Practice ends at 5:15. On Tuesdays and Thursdays he does a 35-minute gym session after, so supper around 6:30.'],
    ['Tue Dec 15 (Sociology final 7 to 10 p.m.)','Supper at 5:45 sharp so he can eat before the exam. Normal plate, nothing greasy or new.'],
-   ['Study and exam days: Dec 11, 12, 13, 18, 19','Rest-day plate. Usual time works.'],
+   ['Study and exam days: Dec 11, 12, 18, 19','Rest-day plate.'],
    ['Holiday break','Rest-day plate on Dec 20. No suppers at home Dec 21 to Jan 1 (Florida trip).'],
-   ['Practice returns Jan 2','Practice 4:00 to 5:45 most days from Jan 2, so supper around 6:30 and the training-day plate again.'],
-   ['MRU road trip: Jan 7 to 9','No suppers at home Thursday to Saturday. Leftover chicken and rice on Wednesday Jan 6 makes his travel wraps.'],
-   ['Home games: Fri Jan 15 (7 p.m.) and Sat Jan 16 (5 p.m.)','Friday: pre-game meal at 3:30 (pasta or rice, lean chicken, low-sodium tomato sauce, bread, juice) and a smaller plate saved for about 10:30 p.m. Saturday: supper around 8:30 after the game.'],
-   ['Winter term, from Jan 6','No night class this term. Monday and Wednesday he goes straight from class to practice, so supper around 6:30 after practice works every weekday.'],
-   ['Sundays','Rest-day plate. Usual time works.']];
+   ['Practice returns Jan 2','Training-day plate again. Supper around 6:30, or 7:00 on Tuesdays and Thursdays after his gym session.'],
+   ['MRU road trip: Jan 7 to 9','No suppers at home Thursday to Saturday.'],
+   ['Home games: Fri Jan 15 (7 p.m.) and Sat Jan 16 (5 p.m.)','Friday: pre-game meal at 3:30 (pasta with chicken, olive oil, garlic and parmesan, a roll, juice) and a small plate saved for about 10:30 p.m. Saturday: supper around 8:30 after the game.'],
+   ['Sundays','Rest-day plate. He does the meal prep in the afternoon.']];
   document.getElementById('momTable').innerHTML=r.map(([a,b])=>'<tr><td><b>'+a+'</b></td><td>'+b+'</td></tr>').join('');
 }
 
 /* ---------- shopping ---------- */
 const SHOP=[
  ['Produce',[
-  ['Bananas','15','10','Pre-lift, pre-practice and game top-ups'],
-  ['Apples','7','5',''],
-  ['Pears','2','1',''],
-  ['Oranges or clementines','8','6','Brunch and game intermissions'],
-  ['Avocados','3','2',''],
-  ['Baby spinach','1 clamshell','1 clamshell',''],
-  ['Bell peppers','4','2','Burrito bowls and egg muffins'],
-  ['Mushrooms','1 pack','1 pack','Egg muffins and Sunday eggs'],
-  ['Salad greens','1 clamshell','1 clamshell',''],
-  ['Medjool dates','1 container','1 container','Pre-practice and game top-ups']]],
+  ['Bananas','14','10','Pre-lift, snacks and game top-ups'],
+  ['Apples','8','5','Snacks and wraps'],
+  ['Oranges or clementines','6','4','Brunch and intermissions'],
+  ['Avocados','2','1','Salsa bowls and brunch'],
+  ['Bell peppers','5','3','Bowls, wraps, egg muffins'],
+  ['Cucumbers','2','1','Wraps'],
+  ['Carrots (2 lb bag)','1','1','Teriyaki bowls'],
+  ['Salad greens','1 clamshell','1 clamshell','Rest-day plates'],
+  ['Garlic','Staple','Staple','Check the pantry']]],
  ['Bread and bakery',[
-  ['Whole-grain bagels','12 (2 bags)','12 (2 bags)','Some go in the travel bag'],
-  ['Whole-grain bread','1 loaf','1 loaf',''],
-  ['Large whole-wheat tortillas','1 pack','1 pack','Chicken wraps'],
-  ['Whole-grain pitas','1 pack','0','Off-day lunch'],
-  ['Rice cakes','1 pack','1 pack','']]],
+  ['Whole-grain bagels','12 (2 bags)','12 (2 bags)','Pre-practice snacks'],
+  ['Whole-grain bread','1 loaf','1 loaf','Toast and pre-lift'],
+  ['Large whole-wheat tortillas','1 pack','1 pack','Wraps'],
+  ['Dinner rolls','1 pack','0','Pre-game meals'],
+  ['Rice cakes','1 pack','1 pack','Backup pre-practice snack']]],
  ['Meat',[
-  ['Boneless skinless chicken breast','1.5 kg','1 kg','Bake on Sunday for bowls and wraps'],
-  ['Lean ground turkey','500 g','500 g','Pasta lunches']]],
+  ['Boneless skinless chicken breast','1.5 kg','1 kg','Sunday slow cooker']]],
  ['Dairy and eggs',[
-  ['1% milk','4 L','3 L',''],
-  ['1% chocolate milk','3 L','2 L','500 mL after every practice and game'],
-  ['Shelf-stable chocolate milk cartons','0','4','For the road trip bag'],
-  ['High-protein Greek yogurt (plain or vanilla)','3 tubs (650 to 750 g)','2 tubs',''],
-  ['High-protein yogurt cups','4','2','Game-day snacks'],
-  ['1% or 2% cottage cheese','2 tubs (500 g)','1 tub','Before-bed protein'],
-  ['Cheese strings','1 pack','1 pack','Tuesday class snack'],
+  ['1% milk','4 L','3 L','Oats, shakes, suppers'],
+  ['Lactose-free 1% milk (optional gut test)','Swap for regular','Swap for regular','Try it for 2 weeks and log your gut'],
+  ['1% chocolate milk','3 L','2 L','After practice, workouts and games'],
+  ['Shelf-stable chocolate milk cartons','0','4','Road-trip bag'],
+  ['High-protein plain Greek yogurt (650 to 750 g)','3 tubs','2 tubs','Parfaits and last food of the day'],
+  ['High-protein yogurt cups','4','2','Snacks'],
+  ['1% cottage cheese (500 g)','2 tubs','1 tub','Last food of the day'],
+  ['Cheese strings','1 pack','1 pack','Snacks'],
   ['Eggs','2 dozen','1½ dozen','Egg muffins and breakfasts'],
-  ['Liquid egg whites','1 L','500 mL','']]],
+  ['Liquid egg whites','1 L','500 mL','Egg muffins and scrambles'],
+  ['Shredded cheese','Staple','Staple','Egg muffins'],
+  ['Grated parmesan','Staple','Staple','Pre-game pasta']]],
  ['Pantry',[
-  ['Large-flake oats','1 kg','1 kg','Overnight oats'],
-  ['Chia seeds','1 bag','0','Lasts a few weeks'],
-  ['Lower-sugar granola','1 bag','1 bag',''],
-  ['Whole-grain O\'s cereal','1 box','0',''],
-  ['Brown rice and white rice','1 bag each','1 bag each',''],
-  ['Quinoa','1 bag','0','Lasts a few weeks'],
-  ['Whole-wheat pasta','900 g','450 g',''],
-  ['No-salt-added black beans','2 cans','1 can',''],
-  ['No-salt-added lentils','2 cans','1 can','Off-day lunch'],
-  ['No-salt-added tomato or pasta sauce','2 jars','1 jar',''],
+  ['Large-flake oats (1 kg)','1','1','Overnight oats'],
+  ['White or jasmine rice (2 kg)','1','1','Bowls and pre-game meals'],
+  ['Pasta (900 g)','1','0','Pre-game meals'],
+  ['No-salt-added black beans','2 cans','1 can','Salsa bowls'],
+  ['Salsa','1 jar','1 jar','Salsa bowls'],
+  ['Hummus','1 tub','1 tub','Wraps'],
+  ['Lower-sugar granola','1 bag','1 bag','Parfaits'],
+  ['Whole-grain frozen waffles','1 box','0','Breakfast swap'],
   ['Natural peanut butter','1 jar','1 jar + single packs',''],
-  ['Honey, jam, maple syrup','Top up','Top up',''],
-  ['Hummus','1 tub','1 tub',''],
-  ['Salsa','1 jar','1 jar',''],
-  ['Lower-sodium teriyaki sauce','1 bottle','0','Lasts a few weeks'],
-  ['Unsalted almonds','1 bag','1 bag',''],
-  ['Unsalted trail mix','0','1 bag','Travel bag'],
-  ['Lower-sodium granola bars','1 box','2 boxes','Travel bag']]],
+  ['Unsalted almonds','1 bag','1 bag','Snacks'],
+  ['Lower-sodium granola bars','1 box','2 boxes','Travel and exams'],
+  ['Unsalted trail mix','0','1 bag','Road-trip bag'],
+  ['Honey','Staple','Staple',''],
+  ['Jam','Staple','Staple',''],
+  ['Maple syrup','Staple','Staple','Waffles'],
+  ['Lower-sodium teriyaki sauce','Staple','Staple','Teriyaki bowls'],
+  ['Low-sodium chicken broth (900 mL)','1','1','Slow-cooker chicken']]],
+ ['Spices and oil',[
+  ['Olive oil','Staple','Staple',''],
+  ['Cooking spray','Staple','Staple','Egg muffins'],
+  ['Garlic powder','Staple','Staple','Slow-cooker chicken'],
+  ['Onion powder','Staple','Staple','Slow-cooker chicken'],
+  ['Chili powder','Staple','Staple','Slow-cooker chicken'],
+  ['Ground cumin','Staple','Staple','Slow-cooker chicken'],
+  ['Salt-free seasoning blend','Staple','Staple','']]],
  ['Frozen',[
-  ['Frozen berries','2 bags (600 g)','1 bag','Overnight oats and bedtime bowls'],
-  ['Whole-grain frozen waffles','1 box','0','']]],
+  ['Frozen mixed berries (600 g)','2 bags','1 bag','Oats and last food of the day'],
+  ['Frozen broccoli (steam bags)','3','2','Teriyaki bowls'],
+  ['Frozen carrots or mixed vegetables','1 bag','1 bag','']]],
  ['Drinks',[
   ['Sports drink powder or bottles','About 5 L worth','About 6 L worth','Ice and games only'],
-  ['100% orange juice','1.75 L','1 L','']]],
+  ['100% orange juice (1.75 L)','1','1','']]],
  ['Supplements (ask your doctor first)',[
-  ['Creatine monohydrate, NSF Certified for Sport','1 tub','0','Lasts about 2 months'],
+  ['Creatine monohydrate, NSF Certified for Sport','1 tub','0','Lasts about 2 months. Take with a meal.'],
   ['Whey protein isolate, NSF Certified for Sport','1 tub','0','Lasts a few weeks'],
   ['Vitamin D3 1,000 IU','1 bottle','0','Lasts months']]],
+ ['One-time',[
+  ['Meal-prep containers (5 or more)','Once','—','Lunches'],
+  ['Wide-mouth mason jars (3 or more)','Once','—','Overnight oats'],
+  ['Muffin tin (12 cups)','Once','—','Egg muffins']]],
  ['For Mom\'s suppers (optional)',[
   ['Salmon fillets','1 pack','—',''],
   ['Pork tenderloin','1','—',''],
-  ['Lean ground beef or bison','500 g','—','Chili'],
+  ['Lean ground beef or bison','500 g','—','Stir-fry or burgers'],
   ['Baby potatoes and sweet potatoes','1 bag each','—','Potassium'],
-  ['Broccoli, carrots, green beans, Brussels sprouts','Week\'s worth','—',''],
-  ['No-salt-added kidney beans and diced tomatoes','2 cans each','—',''],
+  ['Broccoli, carrots, green beans, peppers','Week\'s worth','—',''],
   ['Low-sodium broth','1 carton','—','']]]
 ];
 let mode='home', checks={};
-const FIN={'Bananas':'10','Oranges or clementines':'6','Whole-grain bagels':'6 (1 bag)','Rice cakes':'0','1% chocolate milk':'2 L','High-protein yogurt cups':'2','Lower-sodium granola bars':'1 box','Whole-grain frozen waffles':'0','Sports drink powder or bottles':'About 2 L worth'};
+const FIN={'Bananas':'10','Dinner rolls':'0','Pasta (900 g)':'0','1% chocolate milk':'2 L','High-protein yogurt cups':'2','Rice cakes':'0','Sports drink powder or bottles':'About 2 L worth'};
 const qOf=it=>mode==='home'?it[1]:mode==='road'?it[2]:(FIN[it[0]]!==undefined?FIN[it[0]]:it[1]);
 try{checks=JSON.parse(localStorage.getItem('fuelChecks')||'{}')}catch(e){checks={}}
 try{const m=localStorage.getItem('fuelMode');if(m==='road'||m==='home'||m==='finals')mode=m}catch(e){}
@@ -1093,7 +1226,7 @@ document.getElementById('copyList').onclick=()=>{
 };
 
 /* ---------- tabs ---------- */
-const TABS=['today','season','basics','shopping','mom'];
+const TABS=['today','season','workouts','prep','basics','shopping','mom'];
 function show(t){TABS.forEach(x=>{document.getElementById('p-'+x).hidden=x!==t;document.getElementById('t-'+x).setAttribute('aria-selected',x===t)});
   try{localStorage.setItem('fuelTab',t)}catch(e){}}
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b){show(b.dataset.tab)}});
