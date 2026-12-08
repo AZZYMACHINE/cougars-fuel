@@ -441,7 +441,7 @@ footer li{margin:3px 0}
   <div class="tblwrap"><table>
     <thead><tr><th>When</th><th>What</th></tr></thead>
     <tbody>
-      <tr><td>Saturday</td><td>Place your order on the PC Express app or realcanadiansuperstore.ca from the Shopping tab. Pick a Sunday morning pickup or delivery slot. On Cougar Cubs Sundays, book around 12:30 so you can grab it on the way home.</td></tr>
+      <tr><td>Saturday</td><td>Place your order on the PC Express app or realcanadiansuperstore.ca from the Shopping tab. Pick a Sunday morning pickup or delivery slot.</td></tr>
       <tr><td>Sunday morning</td><td>Pickup or delivery. Chicken and beef into the fridge, salmon into the freezer. Freeze 2 raw chicken breasts for Friday and Saturday quick suppers.</td></tr>
       <tr><td>Sunday evening</td><td>The cook below, about 90 minutes. Eat supper as you go.</td></tr>
       <tr><td>Wednesday night</td><td>Move the salmon from the freezer to the fridge for Thursday.</td></tr>
@@ -689,22 +689,11 @@ const T={
    [M(17,15),'food','Snack after','m:yogCupApple','Finals are done.'],
    [M(18,30),'food','Supper','m:supperR'],
    MOB,...BEDS('bedGreek')]},
- cubs:{name:'Cougar Cubs Sunday',short:'Cubs',col:'--water',wake:M(9),early:M(21,30),water:'3.5–4 L',target:'2,600–2,900',
-  rows:[...wake(M(9),'After a late game night, get up by 9:15 and nap later instead of sleeping in.'),
-   [M(9,15),'food','Light breakfast','m:lightBreak'],
-   [M(10,30),'train','Cougar Cubs 10:30 to 12:15','Bring a full 1 L bottle. Drink 500 to 750 mL.'],
-   [M(12,45),'food','Brunch','m:brunch'],
-   [M(12,45),'water','500 mL',''],
-   SUNWO,
-   [M(14,50),'food','After your session','m:shake'],
-   [M(15,30),'food','Snack','m:toastPB'],
-   [M(17),'plan','Sunday cook (about 90 minutes)','Lunches and suppers for the week. See the Cook tab.'],
-   [M(18,15),'food','Supper','m:supperR','Eat a plate from tonight\'s cook.'],
-   MOB,...BEDS()]},
- cubsprac:{name:'Cougar Cubs + practice',short:'Cubs+P',col:'--water',wake:M(8,30),early:M(21,30),water:'5–5.5 L',target:'2,900–3,200',
+ sunprac:{name:'Sunday practice',short:'Practice',col:'--food',wake:M(8,30),early:M(21,30),water:'4.5–5.5 L',target:'3,100–3,300',
   rows:[...wake(M(8,30)),
-   [M(9),'food','Light breakfast','m:lightBreak'],
-   [M(10,30),'train','Cougar Cubs 10:30 to 12:15','Bring a full 1 L bottle. Drink 500 to 750 mL.'],
+   [M(9),'food','Breakfast','m:parfait'],
+   [M(10),'plan','Grocery pickup or delivery','Your order from yesterday.'],
+   [M(11),'food','Snack','m:appleCS'],
    [M(12,30),'food','Lunch','m:bowl'],
    [M(12,30),'water','500 mL with lunch',''],
    ...practiceTail({start:M(16),end:M(17,45)}),
@@ -922,7 +911,7 @@ const CAL={
 '2026-12-10':['finalspracH',['Practice 4:15 to 5:15','Rink gym after practice']],
 '2026-12-11':['study',['No ice','Business 100 final tomorrow at 9:00']],
 '2026-12-12':['examam',['Business 100 final 9:00 to 11:00 a.m.']],
-'2026-12-13':['cubs',['Cougar Cubs 10:30 to 12:15','Sunday session','Sociology 100 final Tuesday at 7:00 p.m.']],
+'2026-12-13':['off',['Sunday session','Sociology 100 final Tuesday at 7:00 p.m.']],
 '2026-12-14':['finalsprac',['Practice 4:15 to 5:15','Open training 7–9, 12–2, 5–7 (optional)']],
 '2026-12-15':['finalsnight',['Practice 4:15 to 5:15','Sociology 100 final 7:00 to 10:00 p.m.']],
 '2026-12-16':['finalsprac',['Practice 4:15 to 5:15','Open training 7–9, 12–2, 5–7 (optional)']],
@@ -938,7 +927,7 @@ const CAL={
 '2026-12-31':['disney',['Off the ship 7:30 a.m.','Walt Disney World']],
 '2027-01-01':['flyhome',['New Year\'s Day','Fly home, back at night']],
 '2027-01-02':['practice',['Return to practice 4:00 to 5:45 (C6)']],
-'2027-01-03':['cubsprac',['Cougar Cubs 10:30 to 12:15','Practice 4:00 to 5:45 (C1)']],
+'2027-01-03':['sunprac',['Practice 4:00 to 5:45 (C1)']],
 '2027-01-04':['lift',['Team training 7:00 to 8:00','Practice 4:00 to 5:45 (C1)']],
 '2027-01-05':['practiceT',['Practice 4:00 to 5:45 (C1)','Rink gym after practice','Classes start tomorrow']],
 '2027-01-06':['wLiftWed',['Team training 7:00 to 8:00','Classes start: ECON 100 1:30, BUS 210 2:30','Practice 4:00 to 5:45 (C1)']],
@@ -952,7 +941,7 @@ const CAL={
 '2027-01-14':['wThu',['MATH 102 10:30, CS 100 1:00','Practice 4:00 to 5:45 (C6)','Rink gym after practice (light)']],
 '2027-01-15':['homegameW',['Morning ice 10:00','ECON 100 1:30 to 2:20','vs Manitoba 7:00 p.m., Co-operators Centre']],
 '2027-01-16':['homegame5',['vs Manitoba 5:00 p.m., Co-operators Centre']],
-'2027-01-17':['cubs',['Cougar Cubs 10:30 to 12:15','Sunday session (easy after two games)']]
+'2027-01-17':['off',['Sunday session (easy after two games)']]
 };
 // Which prepped supper to eat on each weekday (0 = Sunday).
 const SUPPER_BY_DAY={0:'supCook',1:'supBeef',2:'supChicken',3:'supFajita',4:'supSalmon',5:'supQuick',6:'supQuick'};
@@ -961,14 +950,13 @@ const EXTRA={
 '2026-12-09':[[M(21),'plan','Move the salmon to the fridge','It thaws overnight for tomorrow\'s supper.']],
 '2026-12-16':[[M(21),'plan','Move the salmon to the fridge','It thaws overnight for tomorrow\'s supper.']],
 '2027-01-13':[[M(21),'plan','Move the salmon to the fridge','It thaws overnight for tomorrow\'s supper.']],
-'2026-12-12':[[M(20),'plan','Place your Superstore order','Finals week list. Book a pickup or delivery slot for tomorrow around 12:30.']],
-'2026-12-13':[[M(12,30),'plan','Grocery pickup','On the way home from Cougar Cubs. Then cook this evening.']],
-'2027-01-02':[[M(10),'plan','Place your Superstore order','Home week list, for pickup or delivery tomorrow around 12:30.']],
-'2027-01-03':[[M(12,30),'plan','Grocery pickup','On the way home from Cougar Cubs.']],
+'2026-12-12':[[M(20),'plan','Place your Superstore order','Finals week list. Book a pickup or delivery slot for tomorrow morning.']],
+'2026-12-13':[[M(10),'plan','Grocery pickup or delivery','Then cook this evening.']],
+'2027-01-02':[[M(10),'plan','Place your Superstore order','Home week list, for pickup or delivery tomorrow morning.']],
 '2027-01-09':[[M(9,30),'plan','Place your Superstore order','From Calgary. Book pickup or delivery for tomorrow morning.']],
 '2027-01-10':[[M(10,30),'plan','Grocery pickup or delivery','Then cook this evening.']],
-'2027-01-16':[[M(10),'plan','Place your Superstore order','For pickup or delivery tomorrow around 12:30.']],
-'2027-01-17':[[M(12,30),'plan','Grocery pickup','On the way home from Cougar Cubs. Then cook this evening.']]
+'2027-01-16':[[M(10),'plan','Place your Superstore order','For pickup or delivery tomorrow morning.']],
+'2027-01-17':[[M(10,30),'plan','Grocery pickup or delivery','Then cook this evening.']]
 };
 const TZ={};
 for(let d=22;d<=31;d++)TZ['2026-12-'+d]='Florida and the Bahamas are 1 hour ahead of Regina. Times are local.';
@@ -1061,7 +1049,7 @@ document.getElementById('prevWk').onclick=()=>{sel=clampKey(addDays(weekStart(se
 document.getElementById('nextWk').onclick=()=>{let n=addDays(weekStart(sel),7);sel=clampKey(n);renderAll()};
 
 /* ---------- season grid ---------- */
-const LEG=[['wLiftWed','Lift + practice'],['wTue','Practice'],['finalsnight','Finals or study'],['homegameW','Home game'],['roadgameNI','Road game'],['travelJ','Travel day'],['cubs','Cougar Cubs'],['trip','Florida trip'],['off','Off or break']];
+const LEG=[['wLiftWed','Lift + practice'],['wTue','Practice'],['finalsnight','Finals or study'],['homegameW','Home game'],['roadgameNI','Road game'],['travelJ','Travel day'],['trip','Florida trip'],['off','Off or break']];
 function renderSeason(){
   document.getElementById('legend').innerHTML=LEG.map(([t,l])=>'<span><i style="background:var('+T[t].col+')"></i>'+l+'</span>').join('');
   const g=document.getElementById('seasonGrid');
@@ -1075,7 +1063,7 @@ function renderSeason(){
 
 /* ---------- targets table ---------- */
 function renderTargets(){
-  const list=[['wLiftWed','Lift + classes + practice (Mon, Wed)'],['wTue','Classes + practice (Tue, Thu)'],['finalsprac','Finals practice day'],['travelJ','Travel day'],['homegameW','Game day (7 p.m.)'],['homegame5','Game day (5 p.m.)'],['cubs','Cougar Cubs Sunday'],['study','Study or exam day'],['off','Off or break day'],['trip','Florida trip day']];
+  const list=[['wLiftWed','Lift + classes + practice (Mon, Wed)'],['wTue','Classes + practice (Tue, Thu)'],['finalsprac','Finals practice day'],['travelJ','Travel day'],['homegameW','Game day (7 p.m.)'],['homegame5','Game day (5 p.m.)'],['study','Study or exam day'],['off','Off or break day'],['trip','Florida trip day']];
   document.getElementById('targetsBody').innerHTML=list.map(([k,l])=>{const t=T[k],x=t.tot.map(Math.round);return '<tr><td>'+l+'</td><td>'+t.target+'</td><td>'+x[0].toLocaleString('en-CA')+'</td><td>'+x[1]+' g</td><td>'+x[2]+' g</td><td>'+x[3]+' g</td><td>'+x[4]+' g</td><td>'+t.water+'</td></tr>'}).join('');
 }
 
