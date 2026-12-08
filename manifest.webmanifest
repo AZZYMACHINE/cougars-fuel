@@ -1,15 +1,28 @@
 {
-  "name": "Cougars Fuel Plan",
-  "short_name": "Cougars Fuel",
-  "description": "Food, water and sleep plan for the UR Cougars season.",
+  "name": "Meal + Fitness",
+  "short_name": "Meal + Fitness",
+  "description": "Meal, water, sleep and workout plan for the UR Cougars season.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f3f6f4",
   "theme_color": "#0f5b3a",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
